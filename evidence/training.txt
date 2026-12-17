@@ -1,0 +1,15 @@
+full  fold 1  cuda:0  train 320  test 80  AUC 1.0000
+full  fold 2  cuda:0  train 320  test 80  AUC 1.0000
+full  fold 3  cuda:0  train 320  test 80  AUC 0.9953
+full  fold 4  cuda:0  train 320  test 80  AUC 0.9967
+full  fold 5  cuda:0  train 320  test 80  AUC 1.0000
+logistic_full {'auc': 1.0, 'accuracy': 0.9975, 'precision': 1.0, 'sensitivity': 0.996, 'specificity': 1.0, 'f1': 0.998, 'tn': 150, 'fp': 0, 'fn': 1, 'tp': 249}
+xgb_full {'auc': 0.9994, 'accuracy': 0.985, 'precision': 0.988, 'sensitivity': 0.988, 'specificity': 0.98, 'f1': 0.988, 'tn': 147, 'fp': 3, 'fn': 3, 'tp': 247}
+six   fold 1  cuda:0  train 320  test 80  AUC 0.9833
+six   fold 2  cuda:0  train 320  test 80  AUC 0.9883
+six   fold 3  cuda:0  train 320  test 80  AUC 0.9870
+six   fold 4  cuda:0  train 320  test 80  AUC 0.9883
+six   fold 5  cuda:0  train 320  test 80  AUC 0.9990
+logistic_six {'auc': 0.9876, 'accuracy': 0.9725, 'precision': 1.0, 'sensitivity': 0.956, 'specificity': 1.0, 'f1': 0.9775, 'tn': 150, 'fp': 0, 'fn': 11, 'tp': 239}
+xgb_six {'auc': 0.9876, 'accuracy': 0.9775, 'precision': 1.0, 'sensitivity': 0.964, 'specificity': 1.0, 'f1': 0.9817, 'tn': 150, 'fp': 0, 'fn': 9, 'tp': 241}
+Verified devices and SHAP additivity. Saved fold 1 inference artifacts.

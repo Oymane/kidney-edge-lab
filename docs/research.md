@@ -1,41 +1,35 @@
 # Research design
 
-## Question
+The [paper](../submission/Research-paper.pdf) details the two tasks, and the [guide](../submission/Technical-guide.pdf) covers setup and deployment. Data sources and licensing are in the [dataset notes](../data/README.md).
 
-For the same 400 public kidney records, can a local edge service replace the measurements with six availability indicators and still let the cloud identify every missing panel item? What does that change in cloud-bound bytes, response time, CPU time and peak resident memory?
+## Trial design
 
-This is a data quality task. For example, a study coordinator may need to count incomplete records without seeing creatinine values. A missing field means the export has no value. It says nothing about whether a test was ordered or what care someone needs.
+How much information can a trusted edge service keep away from the cloud, and what does the change cost in latency, computing resources and task performance?
 
-## Why this design
+| Condition | Cloud receives | What we compare |
+|---|---|---|
+| Direct completeness | 24 fields | Missing key list against the original nulls |
+| Edge completeness | Six flags for sg, al, bu, sc, sod and pot | Same missing key list |
+| Direct AI | 24 predictors | Recorded CKD label against a full-input model |
+| Edge AI | Age, BP, hypertension, diabetes, urine albumin and specific gravity | Recorded CKD label against a reduced-input model |
 
-The UCI export has 24 predictors and a class label. Just 158 records have no missing predictor, so dropping incomplete cases would discard the phenomenon under study. We keep the original missingness. We selected two urine fields and four blood measurements as a fixed, illustrative research panel. In this export each has both missing and present values. See [source and transformations](../data/README.md).
+The two six-field contracts differ intentionally. The flag task never needs the value itself. The model task retains six values or nulls. No predicted outcome is a clinical diagnosis. Collect replays existing rows and never supplies the target label.
 
-The alternative of comparing a 24-input classifier with a six-input classifier would change both the information and the prediction model. It would require a separate evaluation of classification utility. Here the two routes must deliver the same answer on every example. The objective is narrower than general CKD monitoring.
+## Infrastructure
 
-| Key | Measurement | Missing rows out of 400 |
-|---|---|---:|
-| sg | Urine specific gravity | 47 |
-| al | Urine albumin | 46 |
-| bu | Blood urea | 19 |
-| sc | Serum creatinine | 17 |
-| sod | Sodium | 87 |
-| pot | Potassium | 88 |
+Four rounds rotate route order and alternate which concurrency runs first. There are 400 measured requests per trial, 32 warm-ups, and one or eight in-flight requests. Use [the implementation](../deploy/measure.mjs) to reproduce the calculations. The completeness task permutes all 400 rows once. Classification repeats the 80 first-fold holdouts five times. The paired arms use identical order within each round. Every response is checked against the source fields or a held-out model score. The launcher stops on errors or unexpected traffic.
 
-269 panels are complete. Each of the remaining 131 can contribute to more than one count. The edge removes 18 of 24 keys (75%) and transforms all six retained keys into booleans. No raw measurements reach the cloud in that arm. This metric describes disclosed fields. It does not quantify the risk of reidentification.
+- Count JSON body bytes at cloud ingress. Exclude request headers, replies and the Android form transfer. The edge sees the full row on its inbound hop. Cloud-bound savings and total traffic have different denominators.
+- Start the monotonic timer before serialization and stop it after parsing the reply. Calculate per-trial mean, median, nearest-rank p95 and throughput. The explorer defaults to the median of four trial statistics. Tests use Docker Desktop on one host with no injected WAN delay.
+- Advance CPU time counters by user plus system microseconds and divide by elapsed wall time. The results express percentages of one core. The services also sample resident memory at trial end and track process high-water observations after requests. Each process spans trials. Avoid interpreting the process maximum as a trial-specific peak.
+- Run `python tools/audit.py` to cross-check the published measurements independently. The [earlier pilot](pilot/summary.json) used uncoupled host processes without TLS and had a different memory protocol. Keep these results separate.
 
-## Experimental protocol
+## AI and explainability
 
-1. Run `npm ci`, `npm test` and `npm run audit-data`. Run `npm run benchmark -- 4` on an otherwise quiet machine. Each paired round covers all 400 rows once per arm. A fixed stride of 137 permutes the 400 indices. Rotate the starting index by 23 per round. Alternate direct-first and edge-first rounds.
-2. Create fresh Node processes for each arm. Warm each route with the same 30 requests. Run one measured request at a time, using the same HTTP client and JSON serialization. Both routes begin with the same 24-field object. The client checks each answer against the original missing cells, plus the cloud schema and input width. A failed run exits before writing a report. Do not discard failures silently.
-3. Count UTF-8 JSON **request body bytes at cloud ingress** before parsing. Sum over the 400 measured requests in each arm. Compute savings as 100 × (1 − edge bytes / direct bytes). This excludes HTTP headers, responses, service control messages, the ODK form download and phone upload. Counting both service hops would change the result.
-4. Time each call using a monotonic clock from immediately before JSON serialization through decoding the reply. Include edge processing and its extra HTTP hop. Record median and nearest-rank p95 by trial. Exclude form interaction, validation at the local ODK connector and reporting. Latencies are local client-to-response times.
-5. For each service separately, take the change in user plus system CPU time across the measured loop. Divide by elapsed wall time and multiply by 100 to get percent of one logical core. Small differences may be timer noise. Report peak RSS in MiB over the service lifetime, including initialization and warm-up. See [Node process metrics](https://nodejs.org/docs/latest-v22.x/api/process.html#processresourceusage). Never sum process peaks as a simultaneous maximum.
-6. Review the per-request CSV alongside the JSON summary. The position column indexes the replay sequence within a trial. The HTML view filters by round. Repeated rounds measure runtime variation on the same records, with no increase in the number of independent patients.
+`ml/train.py` creates five reproducible stratified folds with seed 42. It maps known categories to binary values. Fold training medians replace missing entries in both splits. Standardization for logistic regression is fit only on the training rows. XGBoost uses 80 depth-three trees, a learning rate of 0.08 and CUDA. No tuning or test-fold threshold adjustment is performed.
 
-## Limitations and next experiments
+One held-out score per row supplies the [pooled and fold metrics](../evidence/training.json). CKD is the positive class. The decision threshold is 0.5. Mean absolute SHAP contributions use out-of-fold predictions and raw margins. The two [CPU inference snapshots](../models/) correspond to the first fold. `npm run lab:check` verifies all 160 held-out scores over TLS to within 0.00001.
 
-- HTTP on one computer represents separate services but lacks a WAN, TLS, radio costs and competing clients. Repeat on isolated hosts with authenticated TLS, stated link conditions and additional loads before drawing deployment conclusions.
-- The full-record baseline intentionally sends surplus information. A useful third control would generate the same flags on the phone and bypass the edge. This would test whether a separate edge service is justified when the client is programmable.
-- The phone and trusted local connector see the full public record on both paths. A compromised edge can also observe it. Six flags can still disclose patterns, and the public source can be searched for matches. There is no anonymity guarantee.
-- The dataset is retrospective. Mobile actions replay existing rows. The results cannot demonstrate clinical benefit, diagnostic accuracy, longitudinal change or real-world user behavior.
-- A later ML extension should predefine inputs and compare models using the same stratified folds. Fit imputation and encoders on training folds only. Evaluate classification and explainability independently of the infrastructure benchmark. The six availability flags were chosen for a different task.
+## Boundaries
+
+The full-record baseline deliberately sends surplus information for the audit. A phone-side filter is a useful third control. External networks, other cohorts and simultaneous mobile devices need separate testing. Presence patterns still expose information, and the edge and connector can see raw values. The prototype makes no anonymity or clinical safety claim.

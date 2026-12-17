@@ -1,0 +1,44 @@
+
+> kidney-edge-lab@0.1.0 test
+> node --test
+
+TAP version 13
+# Subtest: all public cases survive import, labels and identifiers excluded
+ok 1 - all public cases survive import, labels and identifiers excluded
+  ---
+  duration_ms: 6.0259
+  ...
+# Subtest: edge retains only availability, including measured zeros
+ok 2 - edge retains only availability, including measured zeros
+  ---
+  duration_ms: 0.5956
+  ...
+# Subtest: both XForms are well formed and omit the target
+ok 3 - both XForms are well formed and omit the target
+  ---
+  duration_ms: 30.7928
+  ...
+# Subtest: only unmodified public examples reach the analysis routes
+ok 4 - only unmodified public examples reach the analysis routes
+  ---
+  duration_ms: 3.4104
+  ...
+# Subtest: credentials are specific to each route, with strict schema checks and no raw fallback
+ok 5 - credentials are specific to each route, with strict schema checks and no raw fallback
+  ---
+  duration_ms: 268.5576
+  ...
+# Subtest: OpenRosa discovery, HEAD and multipart submissions work through both routes
+ok 6 - OpenRosa discovery, HEAD and multipart submissions work through both routes
+  ---
+  duration_ms: 3304.3373
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3763.3355

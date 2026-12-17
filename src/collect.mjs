@@ -34,16 +34,18 @@ export async function serveCollect(lab, port = 0, report = console.log) {
       return reply(res, 422, 'Use a matching, unchanged public example.');
     }
     const { mode, record } = submission;
+    if (!Object.hasOwn(lab, mode)) return reply(res, 422, 'Unavailable mode.');
     try {
       const result = await post(lab[mode], record);
       report({ mode, ...result });
+      if (mode.startsWith('ai')) return reply(res, 201, `Research score ${result.score.toFixed(3)} | ${result.cloudBytes} bytes at cloud | No diagnosis`);
       reply(res, 201, `${mode} | ${result.available}/6 present | ${result.cloudBytes} bytes at cloud`);
     } catch {
       reply(res, 502, 'Research service unavailable. Try again later.');
     }
   }, port);
   const url = `http://127.0.0.1:${server.address().port}${prefix}`;
-  const forms = makeForms(records, url);
+  const forms = makeForms(records, url, !!lab.aiDirect);
   return { url, server };
 }
 

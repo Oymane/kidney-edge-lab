@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kidney Edge Lab | Experiment explorer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff3ef;color:#143937;font:15px/1.45 'Segoe UI',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1140px;margin:auto;padding:21px}header,.line,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header,small{font-weight:650;letter-spacing:.095em;font-size:12px}header{padding-bottom:14px}
+.hero{background:#0e3938;color:white;padding:24px 30px;border-radius:14px}h1{font:normal clamp(29px,4vw,48px)/1.16 Georgia,serif;margin:10px 0}
+.hero b{color:#95e7cb;font-weight:normal}.hero p{margin-bottom:0;color:#c3dad5}.hero small{color:#95e7cb}
+select{font:inherit;background:white;color:#143937;padding:7px 10px;border:1px solid #c9d5cd;border-radius:7px}label{font-size:14px}
+h2{font-size:19px;margin:0}p{margin:6px 0 14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+section{padding:19px 23px;border-radius:13px;background:#fff;border:1px solid #dbe5de;min-width:0}section p,footer{color:#476260;font-size:14px}nav{margin-top:18px}nav>div{display:flex;flex-wrap:wrap;gap:8px}
+.track{height:12px;border-radius:4px;overflow:hidden;background:#edf2f0;margin:5px 0 12px}.track div{height:100%;background:#42659e}.track .via{background:#00826b}
+section p:last-child{margin-bottom:0}.table{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{padding:8px;text-align:right;border-bottom:1px solid #e4ebe7;font-size:14px}th{font-weight:600;background:#f0f5f2}th:first-child,td:first-child{text-align:left}
+.full{margin-top:14px}footer{margin:12px 0}a{color:#0b6d61}
+@media(max-width:740px){.grid{grid-template-columns:1fr}main{padding:12px}.hero,section{padding:16px}}
+</style></head><body><main>
+<header><span>G4 &nbsp; / &nbsp; KIDNEY EDGE LAB</span><span>DOCKER DESKTOP &nbsp; · &nbsp; 12,800 REQUESTS &nbsp; · &nbsp; 17 DEC 2026</span></header>
+<div class="hero"><small id="tag"></small><h1 id="title"></h1><p id="sub"></p></div>
+<nav><div><label>Task &nbsp;<select id="task"><option value="ai">CKD classification</option><option value="audit">Missing fields</option></select></label>
+<label>Concurrent requests &nbsp;<select id="load"><option>1</option><option>8</option></select></label></div>
+<label>Show &nbsp;<select id="round"><option value="0">Median of 4 rounds</option><option value="1">Round 1</option><option value="2">Round 2</option><option value="3">Round 3</option><option value="4">Round 4</option></select></label></nav>
+<div class="grid"><section><h2>Cloud request bodies</h2><p>Bytes received across 400 requests</p><div id="bytes"></div></section>
+<section><h2>Response time</h2><p>Median milliseconds from JSON client to reply</p><div id="latency"></div></section></div>
+<section class="full"><h2>Service costs and throughput</h2><p>CPU time as a percentage of one core and resident memory at trial end. A dash means this path bypassed the edge.</p>
+<div class="table"><table><thead><tr><th>Path</th><th>Mean ms</th><th>p95 ms</th><th>Req / s</th><th>Cloud %</th><th>Cloud MiB</th><th>Edge %</th><th>Edge MiB</th></tr></thead><tbody id="cost"></tbody></table></div></section>
+<section class="full"><h2 id="utility"></h2><p id="note"></p><div id="details" class="table"></div></section>
+<footer>One host, local HTTPS. The phone upload and headers are excluded. Repeated requests do not add independent records. Research only.<br>
+Adapted from Rubini, Soundarapandian &amp; Eswaran, <a href="https://doi.org/10.24432/C5G020">UCI CKD</a> (2015), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Labels removed during replay.</footer></main>
+<script>
+const trials=__TRIALS__, ml=__MODELS__;
+const el=id=>document.getElementById(id);
+const median=a=>{a.sort((a,b)=>a-b);return (a[Math.floor(a.length/2)]+a[Math.floor((a.length-1)/2)])/2};
+const paths=['Direct cloud','Via edge'];
+function bars(id,values,unit){
+  el(id).innerHTML=values.map((v,i)=>'<div class="line">'+paths[i]+'<strong>'+v.toLocaleString('en-US',{maximumFractionDigits:2})+' '+unit+'</strong></div><div class="track"><div class="'+(i?'via':'')+'" style="width:'+v/Math.max(...values)*100+'%"></div></div>').join('');
+}
+function update(){
+ const ai=el('task').value==='ai', load=+el('load').value, round=+el('round').value;
+ const groups=(ai?['aiDirect','aiEdge']:['direct','edge']).map(m=>trials.filter(t=>t.mode===m&&t.concurrency===load&&(!round||round===t.round)));
+ const metric=k=>groups.map(group=>median(group.map(t=>t[k])));
+ const bytes=metric('bytes'), ms=metric('p50');
+ el('tag').textContent=ai?'XGBOOST   /   24 VALUES VS 6 VALUES':'COMPLETENESS   /   24 FIELDS VS 6 FLAGS';
+ el('title').innerHTML='<b>'+(100*(1-bytes[1]/bytes[0])).toFixed(1)+'% fewer bytes</b> at cloud ingress';
+ el('sub').textContent=ai?'Six inputs cut the payload. In cross-validation, the smaller model missed nine CKD labels compared with three for the full model.':'Both paths identified every missing panel field correctly. The edge sent only six availability indicators.';
+ bars('bytes',bytes,'B');bars('latency',ms,'ms');
+ el('cost').innerHTML=groups.map((group,i)=>{
+  const get=f=>median(group.map(f)).toFixed(2);
+  return '<tr><td>'+paths[i]+'</td>'+[get(t=>t.mean),get(t=>t.p95),get(t=>t.rps),get(t=>t.services.cloud.cpuPct),get(t=>t.services.cloud.endRssMiB),i?get(t=>t.services.edge.cpuPct):'–',i?get(t=>t.services.edge.endRssMiB):'–'].map(v=>'<td>'+v+'</td>').join('')+'</tr>';
+ }).join('');
+ el('utility').textContent=ai?'Model quality · five-fold validation':'Data quality · 400 independent row checks';
+ el('note').textContent=ai?'Each public record was scored once outside its training fold. These metrics are independent of the load controls.':'269 complete panels and 131 incomplete panels. A single row can have several missing fields.';
+ el('details').innerHTML=ai?'<table><tr><th>Model</th><th>AUC</th><th>Accuracy</th><th>Sensitivity</th><th>Specificity</th><th>F1</th><th>Missed CKD</th></tr>'+Object.entries(ml).map(([k,v])=>'<tr><td>'+(k.startsWith('xgb')?'XGBoost':'Logistic')+' · '+(k.endsWith('full')?'24':'6')+'</td>'+['auc','accuracy','sensitivity','specificity','f1'].map(s=>'<td>'+v.pooled[s].toFixed(4)+'</td>').join('')+'<td>'+v.pooled.fn+'</td></tr>').join('')+'</table>':'Missing counts &nbsp; / &nbsp; Urine specific gravity 47 · Albumin 46 · Urea 19 · Creatinine 17 · Sodium 87 · Potassium 88';
+}
+document.querySelectorAll('select').forEach(x=>x.onchange=update);update();
+</script></body></html>

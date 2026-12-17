@@ -1,0 +1,360 @@
+{
+  "seed": 42,
+  "params": {
+    "max_depth": 3,
+    "eta": 0.08,
+    "objective": "binary:logistic",
+    "base_score": 0.5,
+    "tree_method": "hist",
+    "seed": 42,
+    "nthread": 4
+  },
+  "rounds": 80,
+  "inputSha256": "0eeea8d17f5ad8792d854999d6ddf1602ec4e116616f6ccdfdaef0ba8109e694",
+  "python": "3.12.11",
+  "numpy": "2.2.6",
+  "sklearn": "1.7.2",
+  "xgboost": "3.0.5",
+  "gpu": "NVIDIA GeForce RTX 2060, 581.29",
+  "device": "cuda",
+  "models": {
+    "logistic_full": {
+      "pooled": {
+        "auc": 0.9999733333333333,
+        "accuracy": 0.9975,
+        "precision": 1.0,
+        "sensitivity": 0.996,
+        "specificity": 1.0,
+        "f1": 0.9979959919839679,
+        "tn": 150,
+        "fp": 0,
+        "fn": 1,
+        "tp": 249
+      },
+      "folds": [
+        {
+          "auc": 1.0,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "sensitivity": 1.0,
+          "specificity": 1.0,
+          "f1": 1.0,
+          "tn": 30,
+          "fp": 0,
+          "fn": 0,
+          "tp": 50
+        },
+        {
+          "auc": 1.0,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "sensitivity": 1.0,
+          "specificity": 1.0,
+          "f1": 1.0,
+          "tn": 30,
+          "fp": 0,
+          "fn": 0,
+          "tp": 50
+        },
+        {
+          "auc": 1.0,
+          "accuracy": 0.9875,
+          "precision": 1.0,
+          "sensitivity": 0.98,
+          "specificity": 1.0,
+          "f1": 0.98989898989899,
+          "tn": 30,
+          "fp": 0,
+          "fn": 1,
+          "tp": 49
+        },
+        {
+          "auc": 1.0,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "sensitivity": 1.0,
+          "specificity": 1.0,
+          "f1": 1.0,
+          "tn": 30,
+          "fp": 0,
+          "fn": 0,
+          "tp": 50
+        },
+        {
+          "auc": 1.0,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "sensitivity": 1.0,
+          "specificity": 1.0,
+          "f1": 1.0,
+          "tn": 30,
+          "fp": 0,
+          "fn": 0,
+          "tp": 50
+        }
+      ]
+    },
+    "xgb_full": {
+      "pooled": {
+        "auc": 0.9993866666666666,
+        "accuracy": 0.985,
+        "precision": 0.988,
+        "sensitivity": 0.988,
+        "specificity": 0.98,
+        "f1": 0.988,
+        "tn": 147,
+        "fp": 3,
+        "fn": 3,
+        "tp": 247
+      },
+      "folds": [
+        {
+          "auc": 1.0,
+          "accuracy": 0.9875,
+          "precision": 0.9803921568627451,
+          "sensitivity": 1.0,
+          "specificity": 0.9666666666666667,
+          "f1": 0.9900990099009901,
+          "tn": 29,
+          "fp": 1,
+          "fn": 0,
+          "tp": 50
+        },
+        {
+          "auc": 1.0,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "sensitivity": 1.0,
+          "specificity": 1.0,
+          "f1": 1.0,
+          "tn": 30,
+          "fp": 0,
+          "fn": 0,
+          "tp": 50
+        },
+        {
+          "auc": 0.9953333333333333,
+          "accuracy": 0.975,
+          "precision": 1.0,
+          "sensitivity": 0.96,
+          "specificity": 1.0,
+          "f1": 0.9795918367346939,
+          "tn": 30,
+          "fp": 0,
+          "fn": 2,
+          "tp": 48
+        },
+        {
+          "auc": 0.9966666666666667,
+          "accuracy": 0.9625,
+          "precision": 0.9607843137254902,
+          "sensitivity": 0.98,
+          "specificity": 0.9333333333333333,
+          "f1": 0.9702970297029703,
+          "tn": 28,
+          "fp": 2,
+          "fn": 1,
+          "tp": 49
+        },
+        {
+          "auc": 1.0,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "sensitivity": 1.0,
+          "specificity": 1.0,
+          "f1": 1.0,
+          "tn": 30,
+          "fp": 0,
+          "fn": 0,
+          "tp": 50
+        }
+      ],
+      "meanAbsShap": {
+        "hemo": 1.8660246133804321,
+        "sg": 1.199480414390564,
+        "sc": 0.9060938358306885,
+        "al": 0.7226982712745667,
+        "htn": 0.21168722212314606,
+        "pcv": 0.16033832728862762,
+        "sod": 0.1358633041381836,
+        "bgr": 0.12285297363996506,
+        "rbcc": 0.1167089194059372,
+        "dm": 0.09103137254714966,
+        "age": 0.07090099155902863,
+        "bu": 0.03140301629900932,
+        "pot": 0.01012509223073721,
+        "bp": 0.009949480183422565,
+        "wbcc": 0.005867576692253351,
+        "su": 0.0,
+        "rbc": 0.0,
+        "pc": 0.0,
+        "pcc": 0.0,
+        "ba": 0.0,
+        "cad": 0.0,
+        "appet": 0.0,
+        "pe": 0.0,
+        "ane": 0.0
+      }
+    },
+    "logistic_six": {
+      "pooled": {
+        "auc": 0.9875733333333334,
+        "accuracy": 0.9725,
+        "precision": 1.0,
+        "sensitivity": 0.956,
+        "specificity": 1.0,
+        "f1": 0.9775051124744376,
+        "tn": 150,
+        "fp": 0,
+        "fn": 11,
+        "tp": 239
+      },
+      "folds": [
+        {
+          "auc": 0.9886666666666666,
+          "accuracy": 0.9625,
+          "precision": 1.0,
+          "sensitivity": 0.94,
+          "specificity": 1.0,
+          "f1": 0.9690721649484536,
+          "tn": 30,
+          "fp": 0,
+          "fn": 3,
+          "tp": 47
+        },
+        {
+          "auc": 0.986,
+          "accuracy": 0.9625,
+          "precision": 1.0,
+          "sensitivity": 0.94,
+          "specificity": 1.0,
+          "f1": 0.9690721649484536,
+          "tn": 30,
+          "fp": 0,
+          "fn": 3,
+          "tp": 47
+        },
+        {
+          "auc": 0.9906666666666666,
+          "accuracy": 0.975,
+          "precision": 1.0,
+          "sensitivity": 0.96,
+          "specificity": 1.0,
+          "f1": 0.9795918367346939,
+          "tn": 30,
+          "fp": 0,
+          "fn": 2,
+          "tp": 48
+        },
+        {
+          "auc": 0.9853333333333333,
+          "accuracy": 0.975,
+          "precision": 1.0,
+          "sensitivity": 0.96,
+          "specificity": 1.0,
+          "f1": 0.9795918367346939,
+          "tn": 30,
+          "fp": 0,
+          "fn": 2,
+          "tp": 48
+        },
+        {
+          "auc": 0.994,
+          "accuracy": 0.9875,
+          "precision": 1.0,
+          "sensitivity": 0.98,
+          "specificity": 1.0,
+          "f1": 0.98989898989899,
+          "tn": 30,
+          "fp": 0,
+          "fn": 1,
+          "tp": 49
+        }
+      ]
+    },
+    "xgb_six": {
+      "pooled": {
+        "auc": 0.9876266666666668,
+        "accuracy": 0.9775,
+        "precision": 1.0,
+        "sensitivity": 0.964,
+        "specificity": 1.0,
+        "f1": 0.9816700610997964,
+        "tn": 150,
+        "fp": 0,
+        "fn": 9,
+        "tp": 241
+      },
+      "folds": [
+        {
+          "auc": 0.9833333333333333,
+          "accuracy": 0.975,
+          "precision": 1.0,
+          "sensitivity": 0.96,
+          "specificity": 1.0,
+          "f1": 0.9795918367346939,
+          "tn": 30,
+          "fp": 0,
+          "fn": 2,
+          "tp": 48
+        },
+        {
+          "auc": 0.9883333333333334,
+          "accuracy": 0.975,
+          "precision": 1.0,
+          "sensitivity": 0.96,
+          "specificity": 1.0,
+          "f1": 0.9795918367346939,
+          "tn": 30,
+          "fp": 0,
+          "fn": 2,
+          "tp": 48
+        },
+        {
+          "auc": 0.987,
+          "accuracy": 0.975,
+          "precision": 1.0,
+          "sensitivity": 0.96,
+          "specificity": 1.0,
+          "f1": 0.9795918367346939,
+          "tn": 30,
+          "fp": 0,
+          "fn": 2,
+          "tp": 48
+        },
+        {
+          "auc": 0.9883333333333333,
+          "accuracy": 0.975,
+          "precision": 1.0,
+          "sensitivity": 0.96,
+          "specificity": 1.0,
+          "f1": 0.9795918367346939,
+          "tn": 30,
+          "fp": 0,
+          "fn": 2,
+          "tp": 48
+        },
+        {
+          "auc": 0.999,
+          "accuracy": 0.9875,
+          "precision": 1.0,
+          "sensitivity": 0.98,
+          "specificity": 1.0,
+          "f1": 0.98989898989899,
+          "tn": 30,
+          "fp": 0,
+          "fn": 1,
+          "tp": 49
+        }
+      ],
+      "meanAbsShap": {
+        "sg": 1.6917058229446411,
+        "htn": 1.0377895832061768,
+        "al": 1.0285207033157349,
+        "dm": 0.8308154940605164,
+        "age": 0.1844479888677597,
+        "bp": 0.1131918802857399
+      }
+    }
+  }
+}

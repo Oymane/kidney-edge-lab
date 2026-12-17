@@ -1,0 +1,9 @@
+**
+!src/
+!src/http.mjs
+!src/schema.mjs
+!src/inference.mjs
+!deploy/
+!deploy/gateway.mjs
+!models/
+!models/*.json

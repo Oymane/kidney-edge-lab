@@ -10,3 +10,9 @@ results/
 .DS_Store
 .vscode/
 .idea/
+.venv/
+.runtime/
+work/
+__pycache__/
+*.pyc
+!submission/*.pdf

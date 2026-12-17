@@ -1,3 +1,5 @@
 * text=auto eol=lf
 data/uci-ckd.csv -text
 *.png binary
+*.pdf binary
+*.mp4 binary

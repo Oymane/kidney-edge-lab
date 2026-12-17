@@ -2,19 +2,22 @@ import { createHash } from 'node:crypto';
 import { SaxesParser } from 'saxes';
 import { fields, keys, panel } from './schema.mjs';
 
-const routes = { direct: 'Direct cloud', edge: 'Edge filter' };
+const routes = { direct: 'Direct cloud', edge: 'Edge filter', aiDirect: 'AI direct', aiEdge: 'AI via edge' };
 const version = '1';
 
 // Source values have already passed the strict alphanumeric/decimal schema.
-export function makeForms(records, baseUrl) {
+export function makeForms(records, baseUrl, withAI = false) {
   const cases = records.map((row, i) => `<item><n>${i + 1}</n>`
     + fields.map(k => `<${k}>${row[k] ?? ''}</${k}>`).join('') + '</item>').join('');
   const documents = new Map();
   let list = '<xforms xmlns="http://openrosa.org/xforms/xformsList">';
   for (const [mode, name] of Object.entries(routes)) {
+    if (!withAI && mode.startsWith('ai')) continue;
     const id = `kidney_${mode}`;
     const title = `Kidney lab | ${name}`;
-    const detail = mode === 'edge' ? 'The edge will share six availability flags.'
+    const detail = mode === 'aiEdge' ? 'Six values go to the research model. No diagnosis.'
+      : mode === 'aiDirect' ? 'All 24 fields go to the research model. No diagnosis.'
+      : mode === 'edge' ? 'The edge will share six availability flags.'
       : 'All 24 fields will reach the research cloud.';
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms"
@@ -41,7 +44,7 @@ export function makeForms(records, baseUrl) {
       <hint>Enter 1 to ${records.length}. Try 1 for an incomplete panel. Use public examples only. ${detail}</hint>
     </input>
     <input ref="/data/review">
-      <label>Record <output value="/data/sample"/> • ${name}&#10;&#10;${keys.map(k => `${panel[k]}  ·  <output value="if(string-length(/data/${k}) = 0, 'missing', 'present')"/>`).join('&#10;')}&#10;&#10;${detail}</label>
+      <label>Record <output value="/data/sample"/> • ${name}&#10;&#10;${(mode.startsWith('ai') ? ['age','bp','htn','dm','al','sg'] : keys).map(k => `${panel[k] ?? ({ age: 'Age', bp: 'Blood pressure', htn: 'Hypertension', dm: 'Diabetes' })[k]}  ·  <output value="if(string-length(/data/${k}) = 0, 'missing', 'present')"/>`).join('&#10;')}&#10;&#10;${detail}</label>
       <hint>Source: Rubini, Soundarapandian and Eswaran, UCI CKD (2015), CC BY 4.0. Labels removed. doi.org/10.24432/C5G020</hint>
     </input>
   </h:body>

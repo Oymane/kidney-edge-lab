@@ -1,0 +1,3 @@
+PASS edge returned 502 with unavailable cloud
+PASS aiEdge returned 502 with unavailable cloud
+PASS cloud restored and edge returned six input fields

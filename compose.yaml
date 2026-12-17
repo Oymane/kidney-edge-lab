@@ -1,0 +1,41 @@
+name: kidney-edge-lab
+x-common: &common
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  cpus: 1.0
+  mem_limit: 192m
+  pids_limit: 64
+  networks: [research]
+  healthcheck:
+    test: ["CMD", "node", "-e", "require('https').get('https://127.0.0.1:8443/health',{ca:require('fs').readFileSync('/run/lab/cert.pem')},r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+    interval: 20s
+    timeout: 5s
+    start_period: 5s
+    retries: 3
+services:
+  cloud:
+    <<: *common
+    build:
+      context: .
+      target: cloud
+    environment:
+      ROLE: cloud
+    ports: ["127.0.0.1:9443:8443"]
+    volumes: ["./.runtime/cloud:/run/lab:ro"]
+  edge:
+    <<: *common
+    build:
+      context: .
+      target: edge
+    environment:
+      ROLE: edge
+      NODE_EXTRA_CA_CERTS: /run/lab/cloud.pem
+    ports: ["127.0.0.1:9444:8443"]
+    volumes: ["./.runtime/edge:/run/lab:ro"]
+    depends_on:
+      cloud:
+        condition: service_healthy
+networks:
+  research:
+    driver: bridge

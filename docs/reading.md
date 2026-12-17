@@ -1,8 +1,8 @@
-# Reading guide and project status
+# Reading guide
 
 ## Choosing the mobile client
 
-We need to demonstrate where the data go and repeat the exact same submission through both routes. [ODK Collect](https://docs.getodk.org/collect-intro/) gives us an existing Android client, offline form filling, review before submission and a documented server protocol. We configure it for kidney records. The project maintains the two forms and the receiver, with no changes to the app binary.
+We need to demonstrate where the data go and repeat the exact same submission through both routes. [ODK Collect](https://docs.getodk.org/collect-intro/) gives us an existing Android client, offline form filling, review before submission and a documented server protocol. We configure it for kidney records. The project maintains the four forms and the receiver, with no changes to the app binary.
 
 The distinction matters for the paper. This is **replay of a public dataset through an existing mobile app**. The source records came from UCI. The results say nothing about the behavior of people using a kidney-care app.
 
@@ -27,15 +27,3 @@ Use the linked papers to check the original methods before citing a finding. The
 | System design | [Availability and performance of an edge, fog and cloud e-health system](https://doi.org/10.1186/s13677-018-0118-3), 2018 | Use the placement analysis to motivate process boundaries. Our host does not reproduce geographically separated networks. |
 | Network evaluation | [Evaluation of e-health service performance with 5G, fog and cloud](https://doi.org/10.3390/s23115006), 2023 | Compare assumptions about network delays and topology. Local HTTP timings do not represent 5G. |
 | Field overview | [Cloud, edge and device collaboration for chronic disease management](https://pubmed.ncbi.nlm.nih.gov/43076195/), 2026 | Use this scoping review to position the prototype among different chronic disease applications. |
-
-## Project checklist
-
-| Area | Evidence now | Remaining work for a full submission |
-|---|---|---|
-| Working prototype | Two ODK forms, local edge and cloud processes, [Android screenshots](mobile.md#verified-android-result) and [automated tests](../test/lab.test.mjs) | Reproduce with the team's chosen setup and record software versions. |
-| Experiments | [Protocol](research.md), [raw timings](pilot/requests.csv) and [trial results](pilot/summary.json) | Decide whether to add a phone-side minimization control and a real network. Report the single-host limitation either way. |
-| Technical guide | [Setup and troubleshooting](mobile.md), [architecture](../README.md#how-it-works) and [data notes](../data/README.md) | Document changes if the final deployment differs. |
-| English research paper | Question, methods, literature leads, diagram, preliminary results and limitations | Write the complete paper, including a 150–250 word abstract, 4–6 keywords, related work, questions, methods, setup, results, discussion, conclusion and consistent citations. |
-| Demonstration video | Screenshots and working commands | Record installation, mobile steps, both submissions, experiment and interpretation. Keep project tokens out of the video. |
-
-The first experiment has no predictive component. If the team adds one, include a separate evaluation of accuracy, error patterns and explainability.

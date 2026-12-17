@@ -25,3 +25,17 @@ export function analyze(flags) {
   const missing = keys.filter(key => !flags[key]);
   return { available: keys.length - missing.length, missing };
 }
+
+export const six = ['age', 'bp', 'htn', 'dm', 'al', 'sg'];
+
+export function project(record) {
+  if (!validRecord(record)) throw new Error('Invalid input');
+  return Object.fromEntries(six.map(k => [k, record[k]]));
+}
+
+export function validSix(input) {
+  return input !== null && typeof input === 'object' && !Array.isArray(input)
+    && Object.keys(input).length === six.length
+    && six.every(k => Object.hasOwn(input, k) && (input[k] === null ||
+      (typeof input[k] === 'string' && (/^(yes|no)$/.test(input[k]) || /^\d+(\.\d+)?$/.test(input[k])))));
+}
