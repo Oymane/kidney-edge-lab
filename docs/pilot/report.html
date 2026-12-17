@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kidney Edge Lab | Local experiment</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f4f2;color:#152e34;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1110px;margin:auto;padding:30px 22px}header,.measure,nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+header{font-size:13px;font-weight:650;margin-bottom:18px;color:#466367}
+h1,h2,p{margin:0}h1{font:500 clamp(34px,5vw,58px)/1.08 Georgia,serif;letter-spacing:-.028em}h2{font-size:20px;letter-spacing:-.03em}
+p{margin-top:8px;max-width:70ch;color:#486165;font-size:15px}
+.hero{background:#123d40;color:white;padding:30px;border-radius:16px}.hero p{color:#d2e4e2}.hero strong{color:#a7efcf;font-weight:500}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}section{background:white;border:1px solid #dce4e0;border-radius:14px;padding:22px;min-width:0}
+.measure{margin-top:10px;font-size:14px}.measure b{font-weight:550}.track{width:100%;height:5px;background:#eaf0ef;border-radius:4px}
+.track div{height:100%;background:#b26436;border-radius:4px}.direct,.edge{margin:22px 0;font-size:16px}.direct .track,.edge .track{height:16px}
+.direct .track div{background:#526ea3}.edge .track div{background:#118369}
+.table{overflow:auto;margin:14px 0}table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}
+th,td{padding:10px 12px;text-align:right;border-bottom:1px solid #e0e7e5}th:first-child,th[scope=row],td:first-child{text-align:left}
+thead{background:#f1f5f4;color:#3e5a60}select{border:1px solid #c5d1cc;border-radius:7px;padding:6px 10px;font:inherit;background:white;color:inherit}
+footer{padding:12px 0}footer p,section>p:last-child,label{font-size:13px}a{color:#086253}
+@media(max-width:720px){.grid{grid-template-columns:1fr}main{padding:16px 12px}section,.hero{padding:18px}}
+</style></head>
+<body><main>
+<header><span>G4 &nbsp; / &nbsp; KIDNEY EDGE LAB</span><span>LOCAL REPLAY &nbsp; · &nbsp; 2026-12-17 UTC</span></header>
+<div class="hero">
+<h1><strong>78.2% fewer bytes</strong> at the cloud</h1>
+<p>Both routes returned the correct list of missing measurements for all 400 public records in every round.</p>
+</div>
+<div class="grid">
+<section><h2>What reached the cloud?</h2><p>JSON request bodies per 400 records. Each route sent one request per record.</p>
+<div class="measure direct"><b>Direct cloud</b>
+    <span>116,729 B</span><div class="track"><div style="width:100%"></div></div></div><div class="measure edge"><b>Edge filter</b>
+    <span>25,504 B</span><div class="track"><div style="width:21.84889787456416%"></div></div></div>
+<p>The direct route sent 24 fields. The edge removed 18 fields and replaced the six remaining measurements with yes/no flags.</p>
+<p>These flags still reveal which measurements were recorded. The comparison excludes HTTP headers and the phone upload.</p></section>
+<section><h2>Missing measurements</h2><p>269 of 400 records contained all six. Counts overlap.</p><div class="measure"><b>Urine specific gravity</b><span>47</span>
+      <div class="track"><div style="width:11.75%"></div></div></div><div class="measure"><b>Urine albumin</b><span>46</span>
+      <div class="track"><div style="width:11.5%"></div></div></div><div class="measure"><b>Blood urea</b><span>19</span>
+      <div class="track"><div style="width:4.75%"></div></div></div><div class="measure"><b>Serum creatinine</b><span>17</span>
+      <div class="track"><div style="width:4.25%"></div></div></div><div class="measure"><b>Sodium</b><span>87</span>
+      <div class="track"><div style="width:21.75%"></div></div></div><div class="measure"><b>Potassium</b><span>88</span>
+      <div class="track"><div style="width:22%"></div></div></div></section>
+</div>
+<section><nav><h2>Latency and resource use</h2><label>Show &nbsp;<select id="round"><option value="">All rounds</option><option value="1">Round 1</option><option value="2">Round 2</option><option value="3">Round 3</option><option value="4">Round 4</option></select></label></nav>
+<div class="table"><table><thead><tr><th>Round</th><th>Route</th><th>Median ms</th><th>p95 ms</th>
+<th>Cloud CPU %</th><th>Cloud MiB</th><th>Edge CPU %</th><th>Edge MiB</th></tr></thead><tbody><tr data-round="1"><td>1</td><th scope="row">Direct cloud</th>
+    <td>0.968</td><td>1.483</td><td>37.6</td>
+    <td>49.4</td><td>–</td><td>–</td></tr><tr data-round="1"><td>1</td><th scope="row">Edge filter</th>
+    <td>2.560</td><td>3.955</td><td>12.9</td>
+    <td>50.4</td><td>74.6</td><td>66.7</td></tr><tr data-round="2"><td>2</td><th scope="row">Edge filter</th>
+    <td>2.161</td><td>3.417</td><td>23.9</td>
+    <td>50.7</td><td>56.6</td><td>66.9</td></tr><tr data-round="2"><td>2</td><th scope="row">Direct cloud</th>
+    <td>0.857</td><td>1.639</td><td>23.8</td>
+    <td>50.8</td><td>–</td><td>–</td></tr><tr data-round="3"><td>3</td><th scope="row">Direct cloud</th>
+    <td>0.948</td><td>1.585</td><td>30.2</td>
+    <td>50.7</td><td>–</td><td>–</td></tr><tr data-round="3"><td>3</td><th scope="row">Edge filter</th>
+    <td>2.286</td><td>3.262</td><td>33.1</td>
+    <td>50.8</td><td>74.9</td><td>67.3</td></tr><tr data-round="4"><td>4</td><th scope="row">Edge filter</th>
+    <td>2.226</td><td>3.549</td><td>23.0</td>
+    <td>50.7</td><td>78.4</td><td>67.2</td></tr><tr data-round="4"><td>4</td><th scope="row">Direct cloud</th>
+    <td>0.652</td><td>1.056</td><td>49.5</td>
+    <td>50.6</td><td>–</td><td>–</td></tr></tbody></table></div>
+<p>CPU is process time as a percentage of one core. Memory is peak process RSS including warm-up. A dash means there was no edge process. Timing begins at the local JSON client and ends after decoding the reply.</p></section>
+<footer><p>Loopback HTTP · Node v22.14.0 · One request at a time · 30 warm-ups per route · 3200 measured requests</p>
+<p>Data adapted from Rubini, Soundarapandian and Eswaran, <a href="https://doi.org/10.24432/C5G020">UCI Chronic Kidney Disease</a> (2015), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Research demonstration only.</p></footer>
+</main><script>document.querySelector('#round').onchange = function () {
+  for (const row of document.querySelectorAll('[data-round]')) row.hidden = !!this.value && row.dataset.round !== this.value;
+};</script></body></html>

@@ -1,0 +1,160 @@
+{
+  "generated": "2026-12-17T21:50:18.866Z",
+  "node": "v22.14.0",
+  "os": "win32 10.0.26200 x64",
+  "cpu": "Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz",
+  "logicalCpus": 12,
+  "sha256": "0eeea8d17f5ad8792d854999d6ddf1602ec4e116616f6ccdfdaef0ba8109e694",
+  "warmup": 30,
+  "concurrency": 1,
+  "trials": [
+    {
+      "round": 1,
+      "mode": "direct",
+      "requests": 400,
+      "bytes": 116729,
+      "medianMs": 0.9677000000000078,
+      "p95Ms": 1.4833000000000993,
+      "wallMs": 415.04569999999995,
+      "services": {
+        "cloud": {
+          "cpuMs": 156,
+          "cpuPercentOfOneCore": 37.58622243285499,
+          "peakMiB": 49.3828125
+        }
+      }
+    },
+    {
+      "round": 1,
+      "mode": "edge",
+      "requests": 400,
+      "bytes": 25504,
+      "medianMs": 2.560299999999984,
+      "p95Ms": 3.9554999999998017,
+      "wallMs": 1089.4648,
+      "services": {
+        "cloud": {
+          "cpuMs": 141,
+          "cpuPercentOfOneCore": 12.942134523299881,
+          "peakMiB": 50.3671875
+        },
+        "edge": {
+          "cpuMs": 813,
+          "cpuPercentOfOneCore": 74.62379693221847,
+          "peakMiB": 66.74609375
+        }
+      }
+    },
+    {
+      "round": 2,
+      "mode": "edge",
+      "requests": 400,
+      "bytes": 25504,
+      "medianMs": 2.161149999999907,
+      "p95Ms": 3.4174000000002707,
+      "wallMs": 910.4969000000001,
+      "services": {
+        "cloud": {
+          "cpuMs": 218,
+          "cpuPercentOfOneCore": 23.9429700419628,
+          "peakMiB": 50.72265625
+        },
+        "edge": {
+          "cpuMs": 515,
+          "cpuPercentOfOneCore": 56.562520970691935,
+          "peakMiB": 66.8984375
+        }
+      }
+    },
+    {
+      "round": 2,
+      "mode": "direct",
+      "requests": 400,
+      "bytes": 116729,
+      "medianMs": 0.8568499999998949,
+      "p95Ms": 1.6385000000000218,
+      "wallMs": 395.53830000000016,
+      "services": {
+        "cloud": {
+          "cpuMs": 94,
+          "cpuPercentOfOneCore": 23.765081662129802,
+          "peakMiB": 50.8203125
+        }
+      }
+    },
+    {
+      "round": 3,
+      "mode": "direct",
+      "requests": 400,
+      "bytes": 116729,
+      "medianMs": 0.9479499999997643,
+      "p95Ms": 1.5850000000000364,
+      "wallMs": 413.96040000000085,
+      "services": {
+        "cloud": {
+          "cpuMs": 125,
+          "cpuPercentOfOneCore": 30.19612503997961,
+          "peakMiB": 50.69140625
+        }
+      }
+    },
+    {
+      "round": 3,
+      "mode": "edge",
+      "requests": 400,
+      "bytes": 25504,
+      "medianMs": 2.285699999999906,
+      "p95Ms": 3.2620999999999185,
+      "wallMs": 939.8627000000006,
+      "services": {
+        "cloud": {
+          "cpuMs": 311,
+          "cpuPercentOfOneCore": 33.08993962628794,
+          "peakMiB": 50.84375
+        },
+        "edge": {
+          "cpuMs": 704,
+          "cpuPercentOfOneCore": 74.90455786786725,
+          "peakMiB": 67.30078125
+        }
+      }
+    },
+    {
+      "round": 4,
+      "mode": "edge",
+      "requests": 400,
+      "bytes": 25504,
+      "medianMs": 2.2262500000001637,
+      "p95Ms": 3.5492000000003827,
+      "wallMs": 956.7204999999994,
+      "services": {
+        "cloud": {
+          "cpuMs": 220,
+          "cpuPercentOfOneCore": 22.99522169745502,
+          "peakMiB": 50.65234375
+        },
+        "edge": {
+          "cpuMs": 750,
+          "cpuPercentOfOneCore": 78.39280124132392,
+          "peakMiB": 67.22265625
+        }
+      }
+    },
+    {
+      "round": 4,
+      "mode": "direct",
+      "requests": 400,
+      "bytes": 116729,
+      "medianMs": 0.6518000000005486,
+      "p95Ms": 1.0564000000003944,
+      "wallMs": 282.6805000000004,
+      "services": {
+        "cloud": {
+          "cpuMs": 140,
+          "cpuPercentOfOneCore": 49.525878155726986,
+          "peakMiB": 50.64453125
+        }
+      }
+    }
+  ]
+}

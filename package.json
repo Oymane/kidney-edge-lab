@@ -1,0 +1,17 @@
+{
+  "name": "kidney-edge-lab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "G4 local research prototype for minimizing mobile kidney records",
+  "engines": { "node": ">=22.14.0" },
+  "scripts": {
+    "start": "node src/collect.mjs",
+    "test": "node --test",
+    "audit-data": "node src/data.mjs",
+    "benchmark": "node src/benchmark.mjs"
+  },
+  "dependencies": {
+    "saxes": "6.0.0"
+  }
+}

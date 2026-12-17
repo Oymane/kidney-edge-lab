@@ -1,0 +1,12 @@
+node_modules/
+.env*
+*.log
+*.apk
+*.pem
+*.key
+*.xlsx
+*.pdf
+results/
+.DS_Store
+.vscode/
+.idea/
