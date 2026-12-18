@@ -59,6 +59,10 @@ flowchart LR
 
 The connector accepts matching public rows only. No row ID or class label travels in the JSON requests. The edge has credentials for the reduced cloud routes only. Tokens, project URLs and keys stay outside Git. Neither container image includes the dataset. The connector uses HTTP on the local ADB hop. Do not expose it to a network or add private health data.
 
+## VirtualBox: native services vs containers
+
+A second experiment runs the edge and cloud in two VirtualBox VMs created by the [Vagrantfile](Vagrantfile). The same services run either natively under systemd or in Docker inside those VMs, with identical limits. The comparison isolates the cost of the container layer. See [docs/vm.md](docs/vm.md) for setup, the commands (`npm run vm -- ...`) and the metrics, and [evidence/vm](evidence/vm/README.md) for the measured results. On an Apple M3 host, Docker added no consistent latency, but it took about 3× longer to start and used about 50 MiB more guest memory. The cloud VM also did about twice the CPU work with one request in flight, outside the Node process.
+
 ## Training and evidence
 
 - [Training](ml/train.py) uses fold-specific medians, standardized logistic regression and CUDA XGBoost. It checks the training device and verifies SHAP additivity. See [model results](evidence/training.json), [GPU log](evidence/training.txt) and [instructions](submission/Technical-guide.pdf). A GPU is only needed to repeat CUDA training.

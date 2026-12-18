@@ -1,0 +1,22 @@
+# Docker mode inside a VirtualBox VM: one service per VM, same limits as the top-level compose.yaml.
+# Used by vm/mode.sh with --env-file role.env (ROLE, CLOUD_IP, NODE_EXTRA_CA_CERTS).
+name: kidney-lab-vm
+services:
+  app:
+    build:
+      context: ..
+      target: ${ROLE}
+    image: kidney-lab-${ROLE}
+    user: "1500:1500"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    cpus: 1.0
+    mem_limit: 192m
+    pids_limit: 64
+    environment:
+      ROLE: ${ROLE}
+      NODE_EXTRA_CA_CERTS: ${NODE_EXTRA_CA_CERTS}
+    ports: ["8443:8443"]
+    volumes: ["/etc/kidney-lab:/run/lab:ro"]
+    extra_hosts: ["cloud:${CLOUD_IP}"]

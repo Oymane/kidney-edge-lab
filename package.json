@@ -17,7 +17,8 @@
     "lab:mobile": "node deploy/mobile.mjs",
     "lab:run": "node deploy/measure.mjs",
     "lab:stats": "node deploy/monitor.mjs",
-    "lab:down": "docker compose down"
+    "lab:down": "docker compose down",
+    "vm": "node vm/lab.mjs"
   },
   "dependencies": {
     "saxes": "6.0.0"

@@ -1,0 +1,153 @@
+{
+  "mode": "native",
+  "startup": [
+    {
+      "role": "cloud",
+      "mode": "native",
+      "startupMs": 216
+    },
+    {
+      "role": "edge",
+      "mode": "native",
+      "startupMs": 183
+    },
+    {
+      "role": "cloud",
+      "mode": "native",
+      "startupMs": 176
+    },
+    {
+      "role": "edge",
+      "mode": "native",
+      "startupMs": 181
+    },
+    {
+      "role": "cloud",
+      "mode": "native",
+      "startupMs": 211
+    },
+    {
+      "role": "edge",
+      "mode": "native",
+      "startupMs": 178
+    },
+    {
+      "role": "cloud",
+      "mode": "native",
+      "startupMs": 200
+    },
+    {
+      "role": "edge",
+      "mode": "native",
+      "startupMs": 208
+    },
+    {
+      "role": "cloud",
+      "mode": "native",
+      "startupMs": 174
+    },
+    {
+      "role": "edge",
+      "mode": "native",
+      "startupMs": 175
+    },
+    {
+      "role": "cloud",
+      "mode": "native",
+      "startupMs": 179
+    },
+    {
+      "role": "edge",
+      "mode": "native",
+      "startupMs": 179
+    },
+    {
+      "role": "cloud",
+      "mode": "native",
+      "startupMs": 192
+    },
+    {
+      "role": "edge",
+      "mode": "native",
+      "startupMs": 177
+    },
+    {
+      "role": "cloud",
+      "mode": "native",
+      "startupMs": 193
+    },
+    {
+      "role": "edge",
+      "mode": "native",
+      "startupMs": 176
+    },
+    {
+      "role": "cloud",
+      "mode": "native",
+      "startupMs": 172
+    },
+    {
+      "role": "edge",
+      "mode": "native",
+      "startupMs": 178
+    },
+    {
+      "role": "cloud",
+      "mode": "native",
+      "startupMs": 174
+    },
+    {
+      "role": "edge",
+      "mode": "native",
+      "startupMs": 179
+    }
+  ],
+  "idle": [
+    {
+      "role": "cloud",
+      "mode": "native",
+      "vmUsedMiB": 245,
+      "vmTotalMiB": 1325,
+      "nodeRssMiB": 54,
+      "dockerStackRssMiB": 0,
+      "processes": 107,
+      "nodeInstallMiB": 201,
+      "imageMiB": 0
+    },
+    {
+      "role": "edge",
+      "mode": "native",
+      "vmUsedMiB": 246,
+      "vmTotalMiB": 1325,
+      "nodeRssMiB": 54,
+      "dockerStackRssMiB": 0,
+      "processes": 104,
+      "nodeInstallMiB": 201,
+      "imageMiB": 0
+    }
+  ],
+  "afterLoad": [
+    {
+      "role": "cloud",
+      "mode": "native",
+      "vmUsedMiB": 256,
+      "vmTotalMiB": 1325,
+      "nodeRssMiB": 74,
+      "dockerStackRssMiB": 0,
+      "processes": 107,
+      "nodeInstallMiB": 201,
+      "imageMiB": 0
+    },
+    {
+      "role": "edge",
+      "mode": "native",
+      "vmUsedMiB": 279,
+      "vmTotalMiB": 1325,
+      "nodeRssMiB": 106,
+      "dockerStackRssMiB": 0,
+      "processes": 104,
+      "nodeInstallMiB": 201,
+      "imageMiB": 0
+    }
+  ]
+}

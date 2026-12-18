@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { lab, held, metrics, endpoint } from './client.mjs';
+import { lab, held, metrics, endpoint, runtime } from './client.mjs';
 import { post } from '../src/http.mjs';
 import { loadCases } from '../src/data.mjs';
 import { minimize } from '../src/schema.mjs';
@@ -13,7 +13,7 @@ for (const role of ['cloud', 'edge']) {
   await assert.rejects(post(endpoint(role, '/record'), { ...records[0], id: 'extra' }), /422/);
   await assert.rejects(post(endpoint(role, '/predict'), { ...records[0], class: 'ckd' }), /422/);
 }
-const app = JSON.parse(readFileSync('.runtime/edge/config.json'));
+const app = JSON.parse(readFileSync(runtime + '/edge/config.json'));
 for (const path of ['/flags', '/six']) {
   await assert.rejects(post({ ...endpoint('cloud', path), token: lab.direct.token }, records[0]), /401/);
   await assert.rejects(post({ ...endpoint('cloud', path), token: app.upstream[path] }, records[0]), /422/);

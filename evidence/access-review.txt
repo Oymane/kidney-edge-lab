@@ -1,0 +1,151 @@
+Storage and access-control review (Edge and access control, Abdelalime Lahbib)
+=============================================================================
+
+Scope: verify storage settings and review access rules of the deployed edge and cloud
+services. All output below was captured in one run on 2026-12-18. Android and the
+latency benchmark were not part of this review.
+
+Result: every check passed. 6/6 unit tests, 5/5 deployed checks, 18/18 access probes,
+3/3 outage checks. No container could write to its filesystem, and the logs held no
+record data.
+
+Findings for the paper and technical guide
+1. Certificates are valid for 90 days. deploy/init.mjs keeps existing credentials while
+   .runtime/client.json exists, so after expiry TLS fails until .runtime/ is moved away
+   and lab:up is run again. The technical guide's troubleshooting section already covers
+   this. No change needed.
+2. Tokens are static bearer secrets with no expiry or rotation.
+3. Access control is per route. The three callers (direct client, edge, cloud) act as
+   roles. The client file also holds the /metrics tokens, so monitoring is not a
+   separate role.
+4. Keys and tokens on the host are unencrypted and protected only by owner-only file
+   permissions (0600 files, 0700 directories). Certificates are public (0644).
+5. Already known limits, confirmed here: no encryption at rest on device or host, plain
+   HTTP on the ADB hop, and the edge reads the full record before filtering.
+6. Minor: /health is unauthenticated but returns only the role. Token comparison at
+   deploy/gateway.mjs:24 uses !== rather than a constant-time comparison.
+
+Note: the client-side "TLS 1.1 refused" probe fails inside Node's own TLS settings. The
+openssl s_client section confirms the server itself answers TLS 1.1 with a
+protocol-version alert.
+
+Reproduce: npm run lab:up, then npm run lab:check, node tools/access-probe.mjs,
+node tools/outage.mjs (briefly stops the lab cloud), npm run lab:down.
+
+Captured output
+---------------
+
+## Environment
+2026-12-18T10:44:35Z
+commit f8fbdf9 on review/access-storage
+macOS
+27.2.1
+node v25.2.1
+OpenSSL 3.6.2 7 Apr 2026 (Library: OpenSSL 3.6.2 7 Apr 2026)
+docker 29.6.1 linux
+
+## npm test
+✔ all public cases survive import, labels and identifiers excluded (2.644291ms)
+✔ edge retains only availability, including measured zeros (0.205208ms)
+✔ both XForms are well formed and omit the target (9.334291ms)
+✔ only unmodified public examples reach the analysis routes (0.719167ms)
+✔ credentials are specific to each route, with strict schema checks and no raw fallback (185.845875ms)
+✔ OpenRosa discovery, HEAD and multipart submissions work through both routes (198.668209ms)
+ℹ tests 6
+ℹ pass 6
+ℹ fail 0
+
+## docker compose up
+cloud Up 11 seconds (healthy) 127.0.0.1:9443->8443/tcp
+edge Up 5 seconds (healthy) 127.0.0.1:9444->8443/tcp
+
+## Host credential permissions (.runtime)
+drwx------ .runtime
+drwx------ .runtime/cloud
+drwx------ .runtime/edge
+-rw------- .runtime/client.json
+-rw-r--r-- .runtime/cloud/cert.pem
+-rw------- .runtime/cloud/config.json
+-rw------- .runtime/cloud/key.pem
+-rw-r--r-- .runtime/edge/cert.pem
+-rw-r--r-- .runtime/edge/cloud.pem
+-rw------- .runtime/edge/config.json
+-rw------- .runtime/edge/key.pem
+.gitignore:14:.runtime/	.runtime/client.json
+
+## Container cloud
+ReadonlyRootfs=true CapDrop=[ALL] SecurityOpt=[no-new-privileges:true] Memory=201326592 NanoCpus=1000000000 PidsLimit=64 User=node
+mount .runtime/cloud -> /run/lab RW=false
+uid=1000(node) gid=1000(node) groups=1000(node)
+touch: /lab/x: Read-only file system
+touch: /tmp/x: Read-only file system
+touch: /run/lab/x: Read-only file system
+contents /lab: deploy models src 
+models: full.json six.json 
+keys visible: cert.pem config.json key.pem 
+csv files: 0
+
+## Container edge
+ReadonlyRootfs=true CapDrop=[ALL] SecurityOpt=[no-new-privileges:true] Memory=201326592 NanoCpus=1000000000 PidsLimit=64 User=node
+mount .runtime/edge -> /run/lab RW=false
+uid=1000(node) gid=1000(node) groups=1000(node)
+touch: /lab/x: Read-only file system
+touch: /tmp/x: Read-only file system
+touch: /run/lab/x: Read-only file system
+contents /lab: deploy src 
+models: 
+keys visible: cert.pem cloud.pem config.json key.pem 
+csv files: 0
+
+## npm run lab:check
+PASS  Unauthorized calls, labels, extra keys and wrong input types rejected
+PASS  direct 291 bytes, 4/6 fields present
+PASS  edge 65 bytes, 4/6 fields present
+PASS  aiDirect 80 held-out scores, maximum error 7.976e-8
+PASS  aiEdge 80 held-out scores, maximum error 8.199e-8
+
+## node tools/access-probe.mjs
+cloud routes: /flags /six /record /predict /metrics
+edge routes: /record /predict /metrics | edge upstream: /flags /six
+client cloud routes: /record /predict /metrics | client edge routes: /record /predict /metrics
+all tokens distinct: true
+PASS no Authorization header on cloud /record -> 401
+PASS edge-side /record token on cloud /record -> 401
+PASS edge upstream /flags token on cloud /record (full record) -> 401
+PASS edge upstream /six token on cloud /predict (full record) -> 401
+PASS cloud /record token reused on cloud /predict -> 401
+PASS client direct token on cloud /flags -> 401
+PASS edge metrics token on cloud /metrics -> 401
+PASS unknown route -> 404
+PASS GET on /record with valid token -> 405
+PASS wrong content type -> 415
+PASS oversized body (8 KB) -> 400
+PASS malformed JSON -> 400
+PASS unauthenticated /health (role only) -> 200
+PASS TLS 1.1 handshake refused -> ERR ERR_SSL_NO_PROTOCOLS_AVAILABLE
+PASS TLS 1.3 handshake accepted -> 200
+PASS untrusted CA rejected by client -> ERR DEPTH_ZERO_SELF_SIGNED_CERT
+PASS plain HTTP to TLS port fails -> ERR ECONNRESET
+PASS valid direct /record still works -> 200
+18/18 probes as expected
+
+## Server-side TLS 1.1 refusal (openssl s_client -tls1_1, SECLEVEL=0)
+error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:918:SSL alert number 70
+New, (NONE), Cipher is (NONE)
+
+## Certificate validity
+cloud: notBefore=Dec 18 10:40:59 2026 GMT notAfter=Mar 18 10:40:59 2027 GMT 
+edge: notBefore=Dec 18 10:40:58 2026 GMT notAfter=Mar 18 10:40:58 2027 GMT 
+
+## node tools/outage.mjs
+PASS edge returned 502 with unavailable cloud
+PASS aiEdge returned 502 with unavailable cloud
+PASS cloud restored and edge returned six input fields
+
+## Container logs
+edge-1  | edge ready on HTTPS 8443
+cloud-1  | cloud ready on HTTPS 8443
+cloud-1  | cloud ready on HTTPS 8443
+
+## npm run lab:down
+ Network kidney-edge-lab_research Removed 

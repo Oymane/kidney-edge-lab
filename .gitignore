@@ -12,6 +12,8 @@ results/
 .idea/
 .venv/
 .runtime/
+.runtime-vm/
+.vagrant/
 work/
 __pycache__/
 *.pyc

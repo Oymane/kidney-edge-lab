@@ -1,6 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { cpus, release, platform } from 'node:os';
-import { lab, held, metrics } from './client.mjs';
+import { lab, held, metrics, vm, runtime } from './client.mjs';
+import * as vmstat from './vmstat.mjs';
 import { post } from '../src/http.mjs';
 import { loadCases } from '../src/data.mjs';
 import { keys } from '../src/schema.mjs';
@@ -15,6 +16,9 @@ const trials = [];
 const snapshot = async () => ({ cloud: await metrics('cloud'), edge: await metrics('edge') });
 const now = () => performance.now();
 assert.equal(held.length, 80);
+// In the VirtualBox lab, also sample each guest as a whole around every trial.
+const sshBusy = vm ? { cloud: vmstat.baseline('cloud', runtime), edge: vmstat.baseline('edge', runtime) } : null;
+const guests = () => vm ? { cloud: vmstat.sample('cloud', runtime), edge: vmstat.sample('edge', runtime) } : null;
 
 async function trial(mode, round, concurrency) {
   const ai = mode.startsWith('ai');
@@ -24,6 +28,7 @@ async function trial(mode, round, concurrency) {
   const send = i => post(lab[mode], records[ai ? held[i].index : i]);
   for (let i=0; i<warmup; i++) await send(order[i]);
   const before = await snapshot();
+  const guestBefore = guests();
   let next = 0;
   const samples = [];
   const t0 = now();
@@ -43,6 +48,7 @@ async function trial(mode, round, concurrency) {
   }
   await Promise.all(Array.from({length:concurrency}, worker));
   const elapsed = now()-t0;
+  const guestAfter = guests();
   const after = await snapshot();
   const services = {};
   const bytes = samples.reduce((total,v)=>total+v.bytes,0);
@@ -60,12 +66,14 @@ async function trial(mode, round, concurrency) {
   samples.forEach(({latency,bytes},i)=>rows.push([round,concurrency,mode,i+1,latency,bytes].join(',')));
   const ms = samples.map(x=>x.latency).sort((a,b)=>a-b);
   const p50 = (ms[199]+ms[200])/2, p95=ms[379];
-  trials.push({round,concurrency,mode,count:ms.length,elapsed,bytes,services,
+  const vms = vm ? Object.fromEntries(['cloud','edge'].map(role =>
+    [role, vmstat.usage(guestBefore[role], guestAfter[role], sshBusy[role], elapsed)])) : undefined;
+  trials.push({round,concurrency,mode,count:ms.length,elapsed,bytes,services,vms,
     mean:ms.reduce((a,b)=>a+b,0)/ms.length,p50,p95,rps:ms.length*1000/elapsed});
   console.log(`${round}  c=${concurrency}  ${mode.padEnd(8)}  ${bytes} B  p50 ${p50.toFixed(2)}  p95 ${p95.toFixed(2)} ms  400 OK`);
 }
 
-const meta = { time:new Date().toISOString(), client:process.version, service:(await metrics('cloud')).node,
+const meta = { time:new Date().toISOString(), label:process.env.LAB_LABEL ?? 'docker', client:process.version, service:(await metrics('cloud')).node,
   cpu:cpus()[0].model, host:platform()+' '+release(),warmup,rounds,trials };
 const modes = Object.keys(lab);
 for (let round=1; round<=rounds; round++) {
@@ -73,7 +81,7 @@ for (let round=1; round<=rounds; round++) {
     for (let i=0; i<modes.length; i++) await trial(modes[(i+round-1)%4],round,concurrency);
   }
 }
-const dir = 'results/docker-'+meta.time.replaceAll(':','-');
+const dir = process.env.LAB_OUT ?? 'results/'+meta.label+'-'+meta.time.replaceAll(':','-');
 mkdirSync(dir, {recursive:true});
 writeFileSync(dir+'/summary.json',JSON.stringify(meta,null,2)+'\n');
 writeFileSync(dir+'/requests.csv','round,concurrency,mode,position,latency_ms,cloud_body_bytes\n'+rows.join('\n')+'\n');

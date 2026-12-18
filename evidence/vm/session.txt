@@ -1,0 +1,246 @@
+start 2026-12-18T11:22:15Z docker-desktop=open
+end 2026-12-18T11:28:50Z
+Startup [
+  { role: 'cloud', mode: 'docker', startupMs: 549 },
+  { role: 'edge', mode: 'docker', startupMs: 533 },
+  { role: 'cloud', mode: 'docker', startupMs: 555 },
+  { role: 'edge', mode: 'docker', startupMs: 520 },
+  { role: 'cloud', mode: 'docker', startupMs: 527 },
+  { role: 'edge', mode: 'docker', startupMs: 519 },
+  { role: 'cloud', mode: 'docker', startupMs: 549 },
+  { role: 'edge', mode: 'docker', startupMs: 491 },
+  { role: 'cloud', mode: 'docker', startupMs: 515 },
+  { role: 'edge', mode: 'docker', startupMs: 493 },
+  { role: 'cloud', mode: 'docker', startupMs: 556 },
+  { role: 'edge', mode: 'docker', startupMs: 491 },
+  { role: 'cloud', mode: 'docker', startupMs: 525 },
+  { role: 'edge', mode: 'docker', startupMs: 496 },
+  { role: 'cloud', mode: 'docker', startupMs: 552 },
+  { role: 'edge', mode: 'docker', startupMs: 492 },
+  { role: 'cloud', mode: 'docker', startupMs: 579 },
+  { role: 'edge', mode: 'docker', startupMs: 503 },
+  { role: 'cloud', mode: 'docker', startupMs: 539 },
+  { role: 'edge', mode: 'docker', startupMs: 493 }
+PASS  Unauthorized calls, labels, extra keys and wrong input types rejected
+PASS  direct 291 bytes, 4/6 fields present
+PASS  edge 65 bytes, 4/6 fields present
+PASS  aiDirect 80 held-out scores, maximum error 7.976e-8
+PASS  aiEdge 80 held-out scores, maximum error 8.199e-8
+1  c=1  direct    116729 B  p50 0.30  p95 0.48 ms  400 OK
+1  c=1  edge      25504 B  p50 0.74  p95 1.55 ms  400 OK
+1  c=1  aiDirect  116850 B  p50 0.21  p95 0.33 ms  400 OK
+1  c=1  aiEdge    26000 B  p50 0.67  p95 1.25 ms  400 OK
+1  c=8  direct    116729 B  p50 0.48  p95 2.83 ms  400 OK
+1  c=8  edge      25504 B  p50 2.22  p95 6.38 ms  400 OK
+1  c=8  aiDirect  116850 B  p50 0.73  p95 3.91 ms  400 OK
+1  c=8  aiEdge    26000 B  p50 2.60  p95 4.43 ms  400 OK
+2  c=8  edge      25504 B  p50 2.36  p95 4.69 ms  400 OK
+2  c=8  aiDirect  116850 B  p50 0.70  p95 1.51 ms  400 OK
+2  c=8  aiEdge    26000 B  p50 1.98  p95 5.76 ms  400 OK
+2  c=8  direct    116729 B  p50 0.60  p95 1.34 ms  400 OK
+2  c=1  edge      25504 B  p50 0.54  p95 1.64 ms  400 OK
+2  c=1  aiDirect  116850 B  p50 0.18  p95 0.24 ms  400 OK
+2  c=1  aiEdge    26000 B  p50 0.49  p95 0.75 ms  400 OK
+2  c=1  direct    116729 B  p50 0.18  p95 0.24 ms  400 OK
+3  c=1  aiDirect  116850 B  p50 0.18  p95 0.24 ms  400 OK
+3  c=1  aiEdge    26000 B  p50 0.50  p95 1.13 ms  400 OK
+3  c=1  direct    116729 B  p50 0.18  p95 0.24 ms  400 OK
+3  c=1  edge      25504 B  p50 0.48  p95 0.74 ms  400 OK
+3  c=8  aiDirect  116850 B  p50 0.42  p95 4.10 ms  400 OK
+3  c=8  aiEdge    26000 B  p50 1.56  p95 4.24 ms  400 OK
+3  c=8  direct    116729 B  p50 0.39  p95 1.71 ms  400 OK
+3  c=8  edge      25504 B  p50 1.34  p95 3.47 ms  400 OK
+4  c=8  aiEdge    26000 B  p50 1.46  p95 3.10 ms  400 OK
+4  c=8  direct    116729 B  p50 0.40  p95 1.66 ms  400 OK
+4  c=8  edge      25504 B  p50 1.37  p95 2.70 ms  400 OK
+4  c=8  aiDirect  116850 B  p50 0.39  p95 0.92 ms  400 OK
+4  c=1  aiEdge    26000 B  p50 0.47  p95 0.76 ms  400 OK
+4  c=1  direct    116729 B  p50 0.16  p95 0.21 ms  400 OK
+4  c=1  edge      25504 B  p50 0.42  p95 0.57 ms  400 OK
+4  c=1  aiDirect  116850 B  p50 0.17  p95 0.23 ms  400 OK
+5  c=1  direct    116729 B  p50 0.15  p95 0.22 ms  400 OK
+5  c=1  edge      25504 B  p50 0.45  p95 0.69 ms  400 OK
+5  c=1  aiDirect  116850 B  p50 0.17  p95 0.24 ms  400 OK
+5  c=1  aiEdge    26000 B  p50 0.45  p95 0.64 ms  400 OK
+5  c=8  direct    116729 B  p50 0.40  p95 1.86 ms  400 OK
+5  c=8  edge      25504 B  p50 2.00  p95 4.54 ms  400 OK
+5  c=8  aiDirect  116850 B  p50 0.48  p95 1.32 ms  400 OK
+5  c=8  aiEdge    26000 B  p50 1.38  p95 2.36 ms  400 OK
+6  c=8  edge      25504 B  p50 2.06  p95 3.32 ms  400 OK
+6  c=8  aiDirect  116850 B  p50 0.41  p95 0.85 ms  400 OK
+6  c=8  aiEdge    26000 B  p50 2.88  p95 13.03 ms  400 OK
+6  c=8  direct    116729 B  p50 0.69  p95 1.49 ms  400 OK
+6  c=1  edge      25504 B  p50 0.45  p95 0.69 ms  400 OK
+6  c=1  aiDirect  116850 B  p50 0.17  p95 0.31 ms  400 OK
+6  c=1  aiEdge    26000 B  p50 0.47  p95 0.96 ms  400 OK
+6  c=1  direct    116729 B  p50 0.17  p95 0.22 ms  400 OK
+7  c=1  aiDirect  116850 B  p50 0.16  p95 0.24 ms  400 OK
+7  c=1  aiEdge    26000 B  p50 0.45  p95 0.73 ms  400 OK
+7  c=1  direct    116729 B  p50 0.16  p95 0.21 ms  400 OK
+7  c=1  edge      25504 B  p50 0.47  p95 1.20 ms  400 OK
+7  c=8  aiDirect  116850 B  p50 0.70  p95 1.51 ms  400 OK
+7  c=8  aiEdge    26000 B  p50 2.04  p95 11.69 ms  400 OK
+7  c=8  direct    116729 B  p50 0.37  p95 1.87 ms  400 OK
+7  c=8  edge      25504 B  p50 2.62  p95 4.73 ms  400 OK
+8  c=8  aiEdge    26000 B  p50 1.51  p95 2.81 ms  400 OK
+8  c=8  direct    116729 B  p50 0.37  p95 0.65 ms  400 OK
+8  c=8  edge      25504 B  p50 1.57  p95 3.15 ms  400 OK
+8  c=8  aiDirect  116850 B  p50 0.49  p95 1.15 ms  400 OK
+8  c=1  aiEdge    26000 B  p50 0.52  p95 0.89 ms  400 OK
+8  c=1  direct    116729 B  p50 0.16  p95 0.22 ms  400 OK
+8  c=1  edge      25504 B  p50 0.44  p95 0.63 ms  400 OK
+8  c=1  aiDirect  116850 B  p50 0.18  p95 0.28 ms  400 OK
+9  c=1  direct    116729 B  p50 0.16  p95 0.27 ms  400 OK
+9  c=1  edge      25504 B  p50 0.42  p95 0.61 ms  400 OK
+9  c=1  aiDirect  116850 B  p50 0.17  p95 0.23 ms  400 OK
+9  c=1  aiEdge    26000 B  p50 0.43  p95 0.66 ms  400 OK
+9  c=8  direct    116729 B  p50 0.36  p95 1.64 ms  400 OK
+9  c=8  edge      25504 B  p50 1.39  p95 3.53 ms  400 OK
+9  c=8  aiDirect  116850 B  p50 0.42  p95 0.78 ms  400 OK
+9  c=8  aiEdge    26000 B  p50 1.36  p95 2.30 ms  400 OK
+10  c=8  edge      25504 B  p50 1.80  p95 2.22 ms  400 OK
+10  c=8  aiDirect  116850 B  p50 0.69  p95 2.95 ms  400 OK
+10  c=8  aiEdge    26000 B  p50 1.23  p95 1.56 ms  400 OK
+10  c=8  direct    116729 B  p50 0.60  p95 1.33 ms  400 OK
+10  c=1  edge      25504 B  p50 0.48  p95 0.68 ms  400 OK
+10  c=1  aiDirect  116850 B  p50 0.16  p95 0.22 ms  400 OK
+10  c=1  aiEdge    26000 B  p50 0.46  p95 0.67 ms  400 OK
+10  c=1  direct    116729 B  p50 0.14  p95 0.20 ms  400 OK
+11  c=1  aiDirect  116850 B  p50 0.18  p95 0.23 ms  400 OK
+11  c=1  aiEdge    26000 B  p50 0.46  p95 0.82 ms  400 OK
+11  c=1  direct    116729 B  p50 0.18  p95 0.24 ms  400 OK
+11  c=1  edge      25504 B  p50 0.46  p95 0.68 ms  400 OK
+11  c=8  aiDirect  116850 B  p50 0.40  p95 2.02 ms  400 OK
+11  c=8  aiEdge    26000 B  p50 1.31  p95 3.02 ms  400 OK
+11  c=8  direct    116729 B  p50 0.65  p95 1.39 ms  400 OK
+11  c=8  edge      25504 B  p50 1.78  p95 3.13 ms  400 OK
+12  c=8  aiEdge    26000 B  p50 1.31  p95 2.61 ms  400 OK
+12  c=8  direct    116729 B  p50 0.36  p95 0.70 ms  400 OK
+12  c=8  edge      25504 B  p50 1.89  p95 2.79 ms  400 OK
+12  c=8  aiDirect  116850 B  p50 0.42  p95 2.63 ms  400 OK
+12  c=1  aiEdge    26000 B  p50 0.45  p95 0.61 ms  400 OK
+12  c=1  direct    116729 B  p50 0.16  p95 0.22 ms  400 OK
+12  c=1  edge      25504 B  p50 0.44  p95 0.61 ms  400 OK
+12  c=1  aiDirect  116850 B  p50 0.17  p95 0.22 ms  400 OK
+Startup [
+  { role: 'cloud', mode: 'native', startupMs: 216 },
+  { role: 'edge', mode: 'native', startupMs: 183 },
+  { role: 'cloud', mode: 'native', startupMs: 176 },
+  { role: 'edge', mode: 'native', startupMs: 181 },
+  { role: 'cloud', mode: 'native', startupMs: 211 },
+  { role: 'edge', mode: 'native', startupMs: 178 },
+  { role: 'cloud', mode: 'native', startupMs: 200 },
+  { role: 'edge', mode: 'native', startupMs: 208 },
+  { role: 'cloud', mode: 'native', startupMs: 174 },
+  { role: 'edge', mode: 'native', startupMs: 175 },
+  { role: 'cloud', mode: 'native', startupMs: 179 },
+  { role: 'edge', mode: 'native', startupMs: 179 },
+  { role: 'cloud', mode: 'native', startupMs: 192 },
+  { role: 'edge', mode: 'native', startupMs: 177 },
+  { role: 'cloud', mode: 'native', startupMs: 193 },
+  { role: 'edge', mode: 'native', startupMs: 176 },
+  { role: 'cloud', mode: 'native', startupMs: 172 },
+  { role: 'edge', mode: 'native', startupMs: 178 },
+  { role: 'cloud', mode: 'native', startupMs: 174 },
+  { role: 'edge', mode: 'native', startupMs: 179 }
+PASS  Unauthorized calls, labels, extra keys and wrong input types rejected
+PASS  direct 291 bytes, 4/6 fields present
+PASS  edge 65 bytes, 4/6 fields present
+PASS  aiDirect 80 held-out scores, maximum error 7.976e-8
+PASS  aiEdge 80 held-out scores, maximum error 8.199e-8
+1  c=1  direct    116729 B  p50 0.29  p95 0.46 ms  400 OK
+1  c=1  edge      25504 B  p50 0.69  p95 1.22 ms  400 OK
+1  c=1  aiDirect  116850 B  p50 0.20  p95 0.30 ms  400 OK
+1  c=1  aiEdge    26000 B  p50 0.66  p95 1.35 ms  400 OK
+1  c=8  direct    116729 B  p50 0.55  p95 2.85 ms  400 OK
+1  c=8  edge      25504 B  p50 2.46  p95 5.56 ms  400 OK
+1  c=8  aiDirect  116850 B  p50 0.54  p95 2.89 ms  400 OK
+1  c=8  aiEdge    26000 B  p50 2.31  p95 6.03 ms  400 OK
+2  c=8  edge      25504 B  p50 2.19  p95 5.44 ms  400 OK
+2  c=8  aiDirect  116850 B  p50 0.62  p95 1.12 ms  400 OK
+2  c=8  aiEdge    26000 B  p50 2.14  p95 4.04 ms  400 OK
+2  c=8  direct    116729 B  p50 0.48  p95 0.58 ms  400 OK
+2  c=1  edge      25504 B  p50 0.50  p95 1.54 ms  400 OK
+2  c=1  aiDirect  116850 B  p50 0.18  p95 0.24 ms  400 OK
+2  c=1  aiEdge    26000 B  p50 0.43  p95 0.67 ms  400 OK
+2  c=1  direct    116729 B  p50 0.17  p95 0.25 ms  400 OK
+3  c=1  aiDirect  116850 B  p50 0.18  p95 0.24 ms  400 OK
+3  c=1  aiEdge    26000 B  p50 0.46  p95 0.69 ms  400 OK
+3  c=1  direct    116729 B  p50 0.18  p95 0.25 ms  400 OK
+3  c=1  edge      25504 B  p50 0.45  p95 0.68 ms  400 OK
+3  c=8  aiDirect  116850 B  p50 0.42  p95 1.68 ms  400 OK
+3  c=8  aiEdge    26000 B  p50 1.80  p95 4.75 ms  400 OK
+3  c=8  direct    116729 B  p50 0.57  p95 1.18 ms  400 OK
+3  c=8  edge      25504 B  p50 1.17  p95 1.75 ms  400 OK
+4  c=8  aiEdge    26000 B  p50 1.43  p95 4.01 ms  400 OK
+4  c=8  direct    116729 B  p50 0.56  p95 2.45 ms  400 OK
+4  c=8  edge      25504 B  p50 1.71  p95 2.40 ms  400 OK
+4  c=8  aiDirect  116850 B  p50 0.58  p95 1.23 ms  400 OK
+4  c=1  aiEdge    26000 B  p50 0.38  p95 0.58 ms  400 OK
+4  c=1  direct    116729 B  p50 0.18  p95 0.23 ms  400 OK
+4  c=1  edge      25504 B  p50 0.36  p95 0.55 ms  400 OK
+4  c=1  aiDirect  116850 B  p50 0.18  p95 0.23 ms  400 OK
+5  c=1  direct    116729 B  p50 0.17  p95 0.23 ms  400 OK
+5  c=1  edge      25504 B  p50 0.40  p95 0.58 ms  400 OK
+5  c=1  aiDirect  116850 B  p50 0.18  p95 0.29 ms  400 OK
+5  c=1  aiEdge    26000 B  p50 0.40  p95 0.60 ms  400 OK
+5  c=8  direct    116729 B  p50 0.42  p95 2.14 ms  400 OK
+5  c=8  edge      25504 B  p50 1.75  p95 5.69 ms  400 OK
+5  c=8  aiDirect  116850 B  p50 0.39  p95 1.31 ms  400 OK
+5  c=8  aiEdge    26000 B  p50 1.20  p95 2.88 ms  400 OK
+6  c=8  edge      25504 B  p50 1.13  p95 2.32 ms  400 OK
+6  c=8  aiDirect  116850 B  p50 0.37  p95 1.71 ms  400 OK
+6  c=8  aiEdge    26000 B  p50 1.72  p95 4.18 ms  400 OK
+6  c=8  direct    116729 B  p50 0.37  p95 0.41 ms  400 OK
+6  c=1  edge      25504 B  p50 0.42  p95 0.61 ms  400 OK
+6  c=1  aiDirect  116850 B  p50 0.16  p95 0.22 ms  400 OK
+6  c=1  aiEdge    26000 B  p50 0.41  p95 0.55 ms  400 OK
+6  c=1  direct    116729 B  p50 0.16  p95 0.20 ms  400 OK
+7  c=1  aiDirect  116850 B  p50 0.17  p95 0.23 ms  400 OK
+7  c=1  aiEdge    26000 B  p50 0.43  p95 0.65 ms  400 OK
+7  c=1  direct    116729 B  p50 0.15  p95 0.22 ms  400 OK
+7  c=1  edge      25504 B  p50 0.40  p95 0.60 ms  400 OK
+7  c=8  aiDirect  116850 B  p50 0.62  p95 1.42 ms  400 OK
+7  c=8  aiEdge    26000 B  p50 1.22  p95 3.72 ms  400 OK
+7  c=8  direct    116729 B  p50 0.52  p95 1.10 ms  400 OK
+7  c=8  edge      25504 B  p50 1.15  p95 3.21 ms  400 OK
+8  c=8  aiEdge    26000 B  p50 1.73  p95 2.86 ms  400 OK
+8  c=8  direct    116729 B  p50 0.36  p95 1.25 ms  400 OK
+8  c=8  edge      25504 B  p50 1.16  p95 3.68 ms  400 OK
+8  c=8  aiDirect  116850 B  p50 0.36  p95 0.68 ms  400 OK
+8  c=1  aiEdge    26000 B  p50 0.41  p95 0.56 ms  400 OK
+8  c=1  direct    116729 B  p50 0.13  p95 0.20 ms  400 OK
+8  c=1  edge      25504 B  p50 0.39  p95 0.51 ms  400 OK
+8  c=1  aiDirect  116850 B  p50 0.15  p95 0.21 ms  400 OK
+9  c=1  direct    116729 B  p50 0.16  p95 0.21 ms  400 OK
+9  c=1  edge      25504 B  p50 0.36  p95 0.53 ms  400 OK
+9  c=1  aiDirect  116850 B  p50 0.16  p95 0.21 ms  400 OK
+9  c=1  aiEdge    26000 B  p50 0.41  p95 0.56 ms  400 OK
+9  c=8  direct    116729 B  p50 0.50  p95 1.23 ms  400 OK
+9  c=8  edge      25504 B  p50 1.75  p95 5.94 ms  400 OK
+9  c=8  aiDirect  116850 B  p50 0.57  p95 1.23 ms  400 OK
+9  c=8  aiEdge    26000 B  p50 1.18  p95 2.61 ms  400 OK
+10  c=8  edge      25504 B  p50 1.13  p95 2.32 ms  400 OK
+10  c=8  aiDirect  116850 B  p50 0.40  p95 1.69 ms  400 OK
+10  c=8  aiEdge    26000 B  p50 1.71  p95 2.77 ms  400 OK
+10  c=8  direct    116729 B  p50 0.36  p95 0.70 ms  400 OK
+10  c=1  edge      25504 B  p50 0.41  p95 0.60 ms  400 OK
+10  c=1  aiDirect  116850 B  p50 0.16  p95 0.21 ms  400 OK
+10  c=1  aiEdge    26000 B  p50 0.42  p95 0.67 ms  400 OK
+10  c=1  direct    116729 B  p50 0.15  p95 0.21 ms  400 OK
+11  c=1  aiDirect  116850 B  p50 0.16  p95 0.20 ms  400 OK
+11  c=1  aiEdge    26000 B  p50 0.42  p95 0.60 ms  400 OK
+11  c=1  direct    116729 B  p50 0.16  p95 0.22 ms  400 OK
+11  c=1  edge      25504 B  p50 0.40  p95 0.53 ms  400 OK
+11  c=8  aiDirect  116850 B  p50 0.60  p95 1.35 ms  400 OK
+11  c=8  aiEdge    26000 B  p50 1.71  p95 5.50 ms  400 OK
+11  c=8  direct    116729 B  p50 0.55  p95 1.23 ms  400 OK
+11  c=8  edge      25504 B  p50 1.67  p95 4.19 ms  400 OK
+12  c=8  aiEdge    26000 B  p50 1.19  p95 2.37 ms  400 OK
+12  c=8  direct    116729 B  p50 0.35  p95 1.06 ms  400 OK
+12  c=8  edge      25504 B  p50 1.68  p95 2.66 ms  400 OK
+12  c=8  aiDirect  116850 B  p50 0.35  p95 0.41 ms  400 OK
+12  c=1  aiEdge    26000 B  p50 0.42  p95 0.57 ms  400 OK
+12  c=1  direct    116729 B  p50 0.16  p95 0.22 ms  400 OK
+12  c=1  edge      25504 B  p50 0.39  p95 0.52 ms  400 OK
+12  c=1  aiDirect  116850 B  p50 0.15  p95 0.19 ms  400 OK
