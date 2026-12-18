@@ -1,0 +1,12 @@
+Kidney Edge Lab, 18 December 2026
+Revision f8fbdf981060e345232a1adebaa442f063639c62
+Command: npm.cmd run lab:check
+
+> kidney-edge-lab@0.1.0 lab:check
+> node deploy/check.mjs
+
+PASS  Unauthorized calls, labels, extra keys and wrong input types rejected
+PASS  direct 291 bytes, 4/6 fields present
+PASS  edge 65 bytes, 4/6 fields present
+PASS  aiDirect 80 held-out scores, maximum error 7.976e-8
+PASS  aiEdge 80 held-out scores, maximum error 8.199e-8

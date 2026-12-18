@@ -1,0 +1,30 @@
+{
+  mode: 'direct',
+  available: 4,
+  missing: [ 'sod', 'pot' ],
+  cloudBytes: 291,
+  cloudFields: 24,
+  rawValuesAllowed: true
+}
+{
+  mode: 'edge',
+  available: 4,
+  missing: [ 'sod', 'pot' ],
+  cloudBytes: 65,
+  cloudFields: 6,
+  rawValuesAllowed: false
+}
+{
+  mode: 'aiDirect',
+  score: 0.9776613988656034,
+  cloudBytes: 286,
+  cloudFields: 24,
+  rawValuesAllowed: true
+}
+{
+  mode: 'aiEdge',
+  score: 0.9651249235462521,
+  cloudBytes: 63,
+  cloudFields: 6,
+  rawValuesAllowed: true
+}

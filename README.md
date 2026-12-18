@@ -61,6 +61,7 @@ The connector accepts matching public rows only. No row ID or class label travel
 
 ## Training and evidence
 
+- [Android and cloud review, 18 December 2026](docs/mobile.md#android-and-cloud-review) includes the four live submissions and 160 score comparisons. See page 6 of the [G4 progress report](submission/G4-Research-Questions-and-Progress-Soulaymane.docx) for Soulaymane Essate’s results.
 - [Training](ml/train.py) uses fold-specific medians, standardized logistic regression and CUDA XGBoost. It checks the training device and verifies SHAP additivity. See [model results](evidence/training.json), [GPU log](evidence/training.txt) and [instructions](submission/Technical-guide.pdf). A GPU is only needed to repeat CUDA training.
 - [Docker checks](evidence/service-tests.txt) compare 160 deployed scores with Python and test access controls. [Android receipts](evidence/mobile.txt) document each submission. [Outage checks](evidence/outage.txt) verify an unavailable cloud returns 502 and that the reduced path recovers. Running `node tools/outage.mjs` intentionally interrupts this project's cloud service temporarily.
 - [Research design](docs/research.md) · [Literature notes](docs/reading.md) · [Data provenance](data/README.md). The earlier `npm start` and `npm run benchmark` commands remain available for the local, two-form HTTP pilot. Use the `lab:` commands above for the final experiment.

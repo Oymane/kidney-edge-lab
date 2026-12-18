@@ -26,6 +26,21 @@ The two screenshots show successful submissions of row 1. Both returned four pre
 <img src="edge-sent.png" width="38%" alt="ODK confirmed edge submission with 65 bytes at cloud">
 </p>
 
+## Android and cloud review
+
+On 18 December 2026, we repeated the test with ODK Collect v2026.4.1 on an Android 36.1 emulator. We [selected the four forms](android-2026-12-18/download.png), checked the [downloaded list](android-2026-12-18/forms.png) and [sent all four together](android-2026-12-18/ready-to-send.png). The [upload results](android-2026-12-18/upload-results.png) matched the [connector receipts](../evidence/android-2026-12-18/mobile.txt).
+
+| Public record | Form review | Cloud input | Cloud body | Result in Collect |
+|---|---|---|---:|---|
+| 1 | [Direct cloud](android-2026-12-18/direct-review.png) | 24 fields | 291 bytes | 4 of 6 tests present |
+| 1 | [Edge filter](android-2026-12-18/edge-review.png) | 6 flags | 65 bytes | 4 of 6 tests present |
+| 2 | [AI direct](android-2026-12-18/ai-direct-review.png) | 24 fields | 286 bytes | Score of 0.978 |
+| 2 | [AI via edge](android-2026-12-18/ai-edge-review.png) | 6 values | 63 bytes | Score of 0.965 |
+
+Both routes identified sodium and potassium as missing from record 1. The byte counts measure the JSON body received by the cloud. Collect rounds the research scores to three decimal places.
+
+The separate [Docker service check](../evidence/android-2026-12-18/service-tests.txt) compared both models with the [Python predictions](../evidence/oof.csv) for the same 80 records in fold 1. Across 160 comparisons, the largest absolute difference was 8.199 × 10⁻⁸.
+
 ## Access and data handling
 
 - The URL acts as a per-run access token. Anyone with local access and that URL can fetch these forms and submit matching examples. The app may retain its project configuration and sent forms on Android.
