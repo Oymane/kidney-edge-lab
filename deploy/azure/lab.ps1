@@ -4,7 +4,8 @@ param(
   [Parameter(Mandatory)][guid]$Subscription,
   [Parameter(Mandatory)][ValidatePattern('^kidney-[a-z0-9-]+$')][string]$Group,
   [string]$Location='switzerlandnorth', [string]$Size='Standard_B2ats_v2',
-  [string]$Az='az'
+  [string]$Az='az',
+  [ValidateRange(0,10)][int]$ScreenshotMinutes=0
 )
 $ErrorActionPreference='Stop'
 function Invoke-LabCli {
@@ -78,7 +79,17 @@ tail -2 /tmp/setup.log
 tar czf /home/labuser/credentials.tgz .runtime/edge .runtime/trust.pem .runtime/client.json
 chown labuser:labuser /home/labuser/credentials.tgz
 echo >> /home/labuser/.ssh/authorized_keys
-echo 'from="10.42.0.5",restrict,command="cat /home/labuser/credentials.tgz" $edgeKey' >> /home/labuser/.ssh/authorized_keys
+install -m 644 deploy/vm/sample.py /usr/local/share/lab-sample.py
+cat > /usr/local/bin/lab-export <<'END'
+#!/bin/sh
+case "`$SSH_ORIGINAL_COMMAND" in
+  credentials) exec cat /home/labuser/credentials.tgz ;;
+  sample) sync; exec python3 /usr/local/share/lab-sample.py --azure ;;
+  *) exit 1 ;;
+esac
+END
+chmod 755 /usr/local/bin/lab-export
+echo 'from="10.42.0.5",restrict,command="/usr/local/bin/lab-export" $edgeKey' >> /home/labuser/.ssh/authorized_keys
 echo
 cat /etc/ssh/ssh_host_ed25519_key.pub
 echo LAB_SUCCESS
@@ -86,7 +97,7 @@ echo LAB_SUCCESS
       if (!$hostKey) {throw 'Missing cloud public key'}
     }
   }
-  Write-Host 'Checking services and measuring 12800 requests'
+  Write-Host 'Checking services and measuring two passes of 12800 requests'
   $client=[Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $PWD 'client-public.tgz')))
   $outputUrl=Get-TransferUrl metrics.tgz cw
   Invoke-Guest edge @"
@@ -94,9 +105,8 @@ set -eu
 umask 077
 cd /opt/lab
 echo '10.42.0.4 $hostKey' > /root/lab_hosts
-ssh -nT -o StrictHostKeyChecking=yes -o UserKnownHostsFile=/root/lab_hosts -o BatchMode=yes -i /root/transfer labuser@10.42.0.4 true > /root/credentials.tgz
+ssh -nT -o StrictHostKeyChecking=yes -o UserKnownHostsFile=/root/lab_hosts -o BatchMode=yes -i /root/transfer labuser@10.42.0.4 credentials > /root/credentials.tgz
 tar xzf /root/credentials.tgz
-unlink /root/transfer
 unlink /root/credentials.tgz
 bash deploy/azure/start.sh edge > /tmp/setup.log 2>&1 || { tail -25 /tmp/setup.log; exit 1; }
 echo '$client' | base64 -d | tar xz
@@ -104,7 +114,10 @@ chmod -R a+rX deploy src evidence data; chmod 755 /opt/lab .runtime
 chown -R 1000:1000 .runtime/client.json .runtime/trust.pem
 mkdir -p results
 chown 1000:1000 results
-docker run --rm --network host --entrypoint sh -e LAB_CLOUD_IP=10.42.0.4 -v /opt/lab:/lab -w /lab kidney-edge -c 'node deploy/check.mjs && node deploy/measure.mjs 4'
+docker run -d --name kidney-client --network host --entrypoint sleep -e LAB_CLOUD_IP=10.42.0.4 -v /opt/lab:/lab -w /lab kidney-edge 1800
+python3 deploy/azure/measure.py
+unlink /root/transfer
+docker stop -t 2 kidney-client
 tar czf /tmp/metrics.tgz results
 curl --retry 3 -fsS -H 'x-ms-blob-type: BlockBlob' -T /tmp/metrics.tgz '$outputUrl'
 echo LAB_SUCCESS
@@ -113,25 +126,35 @@ echo LAB_SUCCESS
   Invoke-LabCli storage blob download --account-name $store --auth-mode key -c lab -n metrics.tgz -f "$Group.tgz" --no-progress -o none
   tar.exe -xzf "$Group.tgz" -C $folder.FullName
   if ($LASTEXITCODE) {throw 'Could not unpack results'}
-  $latest=Get-ChildItem "$folder/results/docker-*" -Directory | Select-Object -First 1
-  node ../../deploy/azure/report.mjs $latest.FullName "Azure $Location, two $Size VMs. Benchmark client shares the edge VM."
-  if ($LASTEXITCODE) {throw 'Report failed'}
-  node ../../deploy/azure/chart.mjs $latest.FullName
-  if ($LASTEXITCODE) {throw 'Chart failed'}
-} catch {
-  if ($created -and $hostKey) {
-    Write-Warning "Benchmark interrupted. Allowing five minutes for diagnostics before cleanup."
-    Write-Warning $_.Exception.Message
-    Start-Sleep -Seconds 300
+  foreach ($pass in 'pass1','pass2') {
+    $latest=Get-Item "$folder/results/$pass"
+    node ../../deploy/azure/report.mjs $latest.FullName "Azure $Location, two $Size VMs. Benchmark client shares the edge VM."
+    if ($LASTEXITCODE) {throw 'Report failed'}
+    node ../../deploy/azure/chart.mjs $latest.FullName
+    if ($LASTEXITCODE) {throw 'Chart failed'}
   }
-  throw
+  if ($ScreenshotMinutes) {
+    Write-Host "Evidence downloaded. Waiting up to $ScreenshotMinutes minutes for screenshots."
+    $until=[DateTime]::UtcNow.AddMinutes($ScreenshotMinutes)
+    while ([DateTime]::UtcNow -lt $until -and !(Test-Path "$Group.done")) {Start-Sleep -Seconds 5}
+  }
 } finally {
   Pop-Location
   if ($created) {
-    $tag=Invoke-LabCli group show -n $Group --query tags.kidneyRun -o tsv
-    if ($tag -ne $runId) { throw "Group tag mismatch. Inspect $Group manually." }
-    Write-Host "Removing temporary experiment group $Group"
-    Invoke-LabCli group delete -n $Group --yes
-    if ((Invoke-LabCli group exists -n $Group -o tsv) -ne 'false') { throw "Check cleanup of $Group" }
+    for ($attempt=1; $attempt -le 6; $attempt++) {
+      try {
+        if ((Invoke-LabCli group exists -n $Group -o tsv) -eq 'false') {break}
+        $tag=Invoke-LabCli group show -n $Group --query tags.kidneyRun -o tsv
+        if ($tag -ne $runId) { throw "Group tag mismatch. Inspect $Group manually." }
+        Write-Host "Removing temporary experiment group $Group"
+        Invoke-LabCli group delete -n $Group --yes
+        if ((Invoke-LabCli group exists -n $Group -o tsv) -eq 'false') {break}
+        throw "Deletion unconfirmed for $Group"
+      } catch {
+        if ($attempt -eq 6 -or $_.Exception.Message -like 'Group tag mismatch*') {throw}
+        Write-Warning "Cleanup of $Group unconfirmed. Retrying in 20 seconds."
+        Start-Sleep -Seconds 20
+      }
+    }
   }
 }

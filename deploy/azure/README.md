@@ -16,7 +16,11 @@ node deploy/azure/stage.mjs
 ./deploy/azure/lab.ps1 -Subscription $sub -Group $group -Az $az
 ```
 
-The script checks routes and scores, measures four rounds, downloads results to work/azure/results under the group name and deletes the tagged group in a finally block. Keep work/azure private. Both VMs are scheduled to shut down daily at the UTC time two hours after the script starts. Disks and IPs can still incur charges while stopped.
+The script checks routes and scores before each of two four-round passes. It samples each guest at 250 ms intervals, first at idle for five seconds, then from benchmark launch to completion. The cloud sampler runs over a restricted SSH session on the private network. The edge client runs in a separate Docker container. Results download to `work/azure/results/<group>/results/pass1` and `pass2`. Keep work/azure private.
+
+The default cleanup starts immediately after the reports are written. To inspect the live services, add `-ScreenshotMinutes 5` to the invocation. Creating the empty file `work/azure/<group>.done` ends the wait early. The script deletes only its tagged group in a finally block. Both VMs also have shutdown scheduled daily at the UTC time two hours after the script starts. Disks and IPs can still incur charges while stopped.
+
+The [five-configuration comparison](../../evidence/azure-vm-2026-12-25/README.md) uses the two monitored passes. The earlier [single-pass experiment](../../evidence/azure-2026-12-25/report.md) recorded service metrics only.
 
 If interrupted, verify cleanup. Inspect the dedicated group before deleting it. Deletion removes everything in it.
 

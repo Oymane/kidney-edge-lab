@@ -36,6 +36,8 @@ From the repository root, use `python tools/pdf_layout.py --zip` with pdfLaTeX a
 
 ## Azure and local VM comparison
 
+The [five-configuration study](evidence/azure-vm-2026-12-25/README.md) compares two monitored Azure passes with the four local deployments. It covers 128,000 timed requests, whole-guest counters, Azure console screenshots, billing and cleanup. See Table 8 and Appendix B of the [paper](submission/Research-paper.pdf).
+
 The [Azure experiment](evidence/azure-2026-12-25/report.md) measured 12,800 requests on two VMs in Switzerland North. The client shared the edge VM. Download the [offline Azure demonstration](evidence/azure-2026-12-25/Azure-demo.html), compare [local and Azure measurements](evidence/azure-2026-12-25/two-vm-comparison.csv), or follow the [deployment guide](deploy/azure/README.md) to reproduce the run.
 
 The [one- and two-VM experiment](evidence/local-vm-2026-12-18/README.md) compares native Node.js and Docker on Debian guests. It measures CPU time, RAM, disk I/O and network traffic across 102,400 timed requests. The [reproduction guide](deploy/vm/README.md) explains the local KVM setup. These runs are separate from the Docker Desktop results above.

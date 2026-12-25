@@ -10,7 +10,7 @@
 \maketitle
 
 \begin{abstract}
-Mobile health services often receive complete records for tasks that require only a subset of the available information. We evaluated the effect of task-specific edge filtering on cloud disclosure, classification performance and resource use. An Android client replayed public chronic kidney disease (CKD) records through two HTTPS services. We compared direct transmission of 24 fields with transmission of six availability flags for a completeness check or six values for retrospective classification. The flags preserved the missing-field result for all 400 records and reduced cloud-bound request-body bytes by 78.2\%. For classification, the six-value route reduced cloud-bound bytes by 77.7\%. Across five paired folds, XGBoost sensitivity fell from 98.8\% to 96.4\%, with nine missed positive labels compared with three. In a benchmark of 12,800 requests, median serial classification latency increased from 1.27 to 2.50\,ms. A separate comparison of 102,400 requests found higher memory use when services occupied two virtual machines. These results support task-specific data minimization while identifying costs in missed labels, latency and trust in the edge service. The study does not establish anonymity or clinical validity.
+Mobile health services often receive complete records for tasks that require only a subset of the available information. We evaluated the effect of task-specific edge filtering on cloud disclosure, classification performance and resource use. An Android client replayed public chronic kidney disease (CKD) records through two HTTPS services. We compared direct transmission of 24 fields with transmission of six availability flags for a completeness check or six values for retrospective classification. The flags preserved the missing-field result for all 400 records and reduced cloud-bound request-body bytes by 78.2\%. For classification, the six-value route reduced cloud-bound bytes by 77.7\%. Across five paired folds, XGBoost sensitivity fell from 98.8\% to 96.4\%, with nine missed positive labels compared with three. In a benchmark of 12,800 requests, median serial classification latency increased from 1.27 to 2.50\,ms. A separate comparison covered 128,000 timed requests across four local deployments and one Azure deployment. Splitting the services across two local guests increased memory use. These results support task-specific data minimization while identifying costs in missed labels, latency and trust in the edge service. The study does not establish anonymity or clinical validity.
 \end{abstract}
 
 \noindent\textbf{Keywords.} mobile health, edge computing, cloud infrastructure, data minimization, chronic kidney disease, machine learning.
@@ -137,7 +137,9 @@ The two-hop total also includes the full request from the client to the edge. We
 \subsection{Virtual machine comparison}
 We ran a separate comparison on one host with Debian 12 VMs, each with two virtual CPUs and 2 GiB of RAM. A client outside the guests replayed the four routes at both loads. In one-VM tests the services shared a guest. In two-VM tests the edge and cloud ran on separate guests.
 
-The native and containerized services used Node.js 22.14.0, identical inputs, the same models and the same service limits. We ran the four configurations in forward and reverse order. Eight runs yielded 102,400 timed requests.
+The native and containerized services used Node.js 22.14.0, identical inputs, the same models and the same service limits. We ran the four configurations in forward and reverse order. Eight local runs yielded 102,400 timed requests.
+
+We added two passes on two Standard\_B2ats\_v2 Ubuntu 24.04 VMs in Azure Switzerland North. Each had two vCPUs and 1 GiB of RAM. Docker ran Node.js 22.24.0 with the same service limits. The client ran in a separate container on the edge VM and used the private network to reach the cloud. Each pass included 32 trials of 400 timed requests and 32 warm-ups per trial. The two Azure passes added 25,600 timed requests, bringing the five-configuration comparison to 128,000.
 
 Guest counters included warm-ups. Throughput used only the durations of timed trials. Network measurements summed traffic on the workload interface of each active guest, including both ends of cross-guest transfers. These measurements therefore have different denominators from the service-level measurements.
 
@@ -285,15 +287,19 @@ At load eight the classification p95 rose from 5.81 to 24.56\,ms. The four filte
 Short sampling windows can slightly exceed 100\%. Median end-of-trial process memory ranged from 71 to 72\,MiB for the cloud and 84 to 85\,MiB for the edge, rounded to whole MiB.
 
 \subsection{Comparison across virtual machines}
-Table~\ref{tab:vm} summarizes the separate VM experiment. Native Node.js delivered 615 requests per second on one VM, ahead of Docker at 575. On two guests the order reversed, at 454 and 486 requests per second respectively. Splitting services increased guest memory and network activity in both modes.
+Table~\ref{tab:vm} summarizes the five deployments. Native Node.js delivered 615 requests per second on one VM, ahead of Docker at 575. On two guests the order reversed, at 454 and 486 requests per second respectively. Splitting services increased guest memory and network activity in both modes.
 
-Disk counters include operating system activity. Cache effects, background writes and the short runs limit attribution to a particular service. With two passes per setup on a shared host, we cannot establish a general advantage for either runtime.
+Disk counters include operating system activity. Cache effects, background writes and the short runs limit attribution to a particular service. With two passes per setup, we cannot establish a general advantage for either runtime.
 
 \begin{table}[htbp]
 \centering
 \caption{Mean guest resource use across two passes. Network totals include both ends of transfers between guests. Disk counts are in KiB. Rate excludes warm-up calls.}\label{tab:vm}
 \input{vm-table}
 \end{table}
+
+The two Azure VMs served 825 and 865 requests per second across the two passes. Their mean of 845 exceeded the local two-VM Docker mean of 486. Azure used 800.1 MiB across both guests, including 734.5 MiB already in use at idle. CPU time fell from 26.32 to 22.26 core-seconds per pass, yet average utilization rose from 22.1\% to 32.7\% because the Azure runs finished sooner. The measurements describe these deployments and do not isolate a hosting effect.
+
+The Azure edge guest averaged 55.1\% CPU use and the cloud guest averaged 10.2\%. The edge guest also generated the requests. Disk reads varied from 12,508 KiB to 1,664 KiB across passes. The Azure network counters included management traffic, whereas the local guests used a separate monitoring interface. Appendix~\ref{sec:azure} shows the running services.
 
 \section{Discussion}
 \subsection{Task-specific minimization (RQ1)}
@@ -312,7 +318,7 @@ A central filter can enforce an outgoing schema across multiple configurable cli
 An additional service increased latency and CPU work. Lower cloud CPU use may partly reflect lower throughput.
 
 \section{Limitations}
-Only four repeated rounds ran with warm services. We did not measure cellular energy use, wide-area network delay or simultaneous phone use. The VM comparison used two passes per placement on one host. The Docker Desktop and VM counters measure different parts of the system. The timed runs also preceded the additional schema validation checks.
+Only four repeated rounds ran with warm services. We did not measure cellular energy use, wide-area network delay or simultaneous phone use. The VM comparison used two passes per configuration. The local guests shared one physical host. Azure used different hardware, guest operating systems and runtime versions. The Azure edge counters also include the benchmark client, which ran outside the local guests. The Docker Desktop and VM counters measure different parts of the system. The original Docker Desktop timings preceded the additional schema checks.
 
 The cohort was small and retrospective, with one split seed, no longitudinal outcome and no external validation. The 80 repeated records in each classification trial measure load without increasing the sample size for accuracy. The analysis of shared errors was exploratory. Replaying public examples on Android provides no evidence about patient engagement.
 
@@ -332,4 +338,20 @@ Task-specific filtering preserved the completeness result while reducing cloud-b
 \bibliography{references}
 \endgroup
 \input{android-appendix}
+\clearpage
+\section{Azure deployment evidence}\label{sec:azure}
+On 25 December 2026 the two services ran in Switzerland North. Azure Boot Diagnostics captured the guest consoles after a status command queried Docker, the HTTPS health endpoint and Linux counters. The network totals in these images cover time since boot. Table~\ref{tab:vm} uses differences over the benchmark windows only.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.90\linewidth,trim=0 150bp 0 0,clip]{azure-cloud.png}
+\caption{Cloud guest at 11:50 UTC. The container returned its role over HTTPS before the timed trials.}
+\end{figure}
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.90\linewidth,trim=0 80bp 0 0,clip]{azure-edge.png}
+\caption{Edge guest at 11:52 UTC. Each log contained 12,800 timed calls. The checks covered access control, both completeness routes and 160 model scores.}
+\end{figure}
+
+\noindent Both VMs deallocated at 13:45 UTC. A connection interruption delayed removal of disks and public IPs. Azure Cost Management reported USD 0.0831 in preliminary pre-tax charges for the group. Billing can lag usage. See the \source{evidence/azure-vm-2026-12-25/README.md}{measurements, cost snapshot and deletion records}.
 \end{document}

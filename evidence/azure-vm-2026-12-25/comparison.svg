@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="730" viewBox="0 0 1100 730">
+<title>Local and Azure VM comparison</title>
+<rect width="1100" height="652" fill="white"/>
+<g font-family="Arial, sans-serif" fill="#16344C">
+<text x="32" y="44" fill="#16344C" font-size="28" font-weight="bold" text-anchor="start">Kidney Edge Lab   /   Local and Azure VM comparison</text>
+<text x="32" y="78" fill="#16344C" font-size="17" font-weight="normal" text-anchor="start">Mean of two passes per setup, 13,824 requests including warm-ups. The Azure edge VM also ran the client.</text>
+<text x="32" y="128" fill="#16344C" font-size="21" font-weight="bold" text-anchor="start">CPU time</text>
+<text x="525" y="128" fill="#526578" font-size="16" font-weight="normal" text-anchor="end">core-seconds</text>
+<text x="32" y="165" fill="#16344C" font-size="16" font-weight="normal" text-anchor="start">1 VM / native</text>
+<rect x="180" y="149" width="165.93" height="19" fill="#2E5486"/>
+<text x="525" y="165" fill="#16344C" font-size="17" font-weight="bold" text-anchor="end">18.6</text>
+<text x="32" y="204" fill="#16344C" font-size="16" font-weight="normal" text-anchor="start">1 VM / Docker</text>
+<rect x="180" y="188" width="188.68" height="19" fill="#047B75"/>
+<text x="525" y="204" fill="#16344C" font-size="17" font-weight="bold" text-anchor="end">21.1</text>
+<text x="32" y="243" fill="#16344C" font-size="16" font-weight="normal" text-anchor="start">2 VMs / native</text>
+<rect x="180" y="227" width="258.00" height="19" fill="#2E5486"/>
+<text x="525" y="243" fill="#16344C" font-size="17" font-weight="bold" text-anchor="end">28.9</text>
+<text x="32" y="282" fill="#16344C" font-size="16" font-weight="normal" text-anchor="start">2 VMs / Docker</text>
+<rect x="180" y="266" width="234.76" height="19" fill="#047B75"/>
+<text x="525" y="282" fill="#16344C" font-size="17" font-weight="bold" text-anchor="end">26.3</text>
+<text x="32" y="321" fill="#16344C" font-size="16" font-weight="normal" text-anchor="start">Azure / Docker</text>
+<rect x="180" y="305" width="198.59" height="19" fill="#B54B14"/>
+<text x="525" y="321" fill="#16344C" font-size="17" font-weight="bold" text-anchor="end">22.3</text>
+<text x="562" y="128" fill="#16344C" font-size="21" font-weight="bold" text-anchor="start">Memory in use</text>
+<text x="1055" y="128" fill="#526578" font-size="16" font-weight="normal" text-anchor="end">MiB</text>
+<text x="562" y="165" fill="#16344C" font-size="16" font-weight="normal" text-anchor="start">1 VM / native</text>
+<rect x="710" y="149" width="98.14" height="19" fill="#2E5486"/>
+<text x="1055" y="165" fill="#16344C" font-size="17" font-weight="bold" text-anchor="end">304.4</text>
+<text x="562" y="204" fill="#16344C" font-size="16" font-weight="normal" text-anchor="start">1 VM / Docker</text>
+<rect x="710" y="188" width="124.49" height="19" fill="#047B75"/>
+<text x="1055" y="204" fill="#16344C" font-size="17" font-weight="bold" text-anchor="end">386.0</text>
+<text x="562" y="243" fill="#16344C" font-size="16" font-weight="normal" text-anchor="start">2 VMs / native</text>
+<rect x="710" y="227" width="181.97" height="19" fill="#2E5486"/>
+<text x="1055" y="243" fill="#16344C" font-size="17" font-weight="bold" text-anchor="end">564.3</text>
+<text x="562" y="282" fill="#16344C" font-size="16" font-weight="normal" text-anchor="start">2 VMs / Docker</text>
+<rect x="710" y="266" width="216.96" height="19" fill="#047B75"/>
+<text x="1055" y="282" fill="#16344C" font-size="17" font-weight="bold" text-anchor="end">672.8</text>
+<text x="562" y="321" fill="#16344C" font-size="16" font-weight="normal" text-anchor="start">Azure / Docker</text>
+<rect x="710" y="305" width="258.00" height="19" fill="#B54B14"/>
+<text x="1055" y="321" fill="#16344C" font-size="17" font-weight="bold" text-anchor="end">800.1</text>
+<text x="32" y="394" fill="#16344C" font-size="21" font-weight="bold" text-anchor="start">Virtual disk writes</text>
+<text x="525" y="394" fill="#526578" font-size="16" font-weight="normal" text-anchor="end">KiB</text>
+<text x="32" y="431" fill="#16344C" font-size="16" font-weight="normal" text-anchor="start">1 VM / native</text>
+<rect x="180" y="415" width="103.90" height="19" fill="#2E5486"/>
+<text x="525" y="431" fill="#16344C" font-size="17" font-weight="bold" text-anchor="end">418</text>
+<text x="32" y="470" fill="#16344C" font-size="16" font-weight="normal" text-anchor="start">1 VM / Docker</text>
+<rect x="180" y="454" width="103.40" height="19" fill="#047B75"/>
+<text x="525" y="470" fill="#16344C" font-size="17" font-weight="bold" text-anchor="end">416</text>
+<text x="32" y="509" fill="#16344C" font-size="16" font-weight="normal" text-anchor="start">2 VMs / native</text>
+<rect x="180" y="493" width="258.00" height="19" fill="#2E5486"/>
+<text x="525" y="509" fill="#16344C" font-size="17" font-weight="bold" text-anchor="end">1,038</text>
+<text x="32" y="548" fill="#16344C" font-size="16" font-weight="normal" text-anchor="start">2 VMs / Docker</text>
+<rect x="180" y="532" width="218.23" height="19" fill="#047B75"/>
+<text x="525" y="548" fill="#16344C" font-size="17" font-weight="bold" text-anchor="end">878</text>
+<text x="32" y="587" fill="#16344C" font-size="16" font-weight="normal" text-anchor="start">Azure / Docker</text>
+<rect x="180" y="571" width="11.43" height="19" fill="#B54B14"/>
+<text x="525" y="587" fill="#16344C" font-size="17" font-weight="bold" text-anchor="end">46</text>
+<text x="562" y="394" fill="#16344C" font-size="21" font-weight="bold" text-anchor="start">Guest network traffic</text>
+<text x="1055" y="394" fill="#526578" font-size="16" font-weight="normal" text-anchor="end">MiB sent + received</text>
+<text x="562" y="431" fill="#16344C" font-size="16" font-weight="normal" text-anchor="start">1 VM / native</text>
+<rect x="710" y="415" width="143.69" height="19" fill="#2E5486"/>
+<text x="1055" y="431" fill="#16344C" font-size="17" font-weight="bold" text-anchor="end">14.45</text>
+<text x="562" y="470" fill="#16344C" font-size="16" font-weight="normal" text-anchor="start">1 VM / Docker</text>
+<rect x="710" y="454" width="143.69" height="19" fill="#047B75"/>
+<text x="1055" y="470" fill="#16344C" font-size="17" font-weight="bold" text-anchor="end">14.45</text>
+<text x="562" y="509" fill="#16344C" font-size="16" font-weight="normal" text-anchor="start">2 VMs / native</text>
+<rect x="710" y="493" width="255.94" height="19" fill="#2E5486"/>
+<text x="1055" y="509" fill="#16344C" font-size="17" font-weight="bold" text-anchor="end">25.74</text>
+<text x="562" y="548" fill="#16344C" font-size="16" font-weight="normal" text-anchor="start">2 VMs / Docker</text>
+<rect x="710" y="532" width="255.79" height="19" fill="#047B75"/>
+<text x="1055" y="548" fill="#16344C" font-size="17" font-weight="bold" text-anchor="end">25.73</text>
+<text x="562" y="587" fill="#16344C" font-size="16" font-weight="normal" text-anchor="start">Azure / Docker</text>
+<rect x="710" y="571" width="258.00" height="19" fill="#B54B14"/>
+<text x="1055" y="587" fill="#16344C" font-size="17" font-weight="bold" text-anchor="end">25.95</text>
+<text x="32" y="657" fill="#16344C" font-size="17" font-weight="normal" text-anchor="start">Totals cover the active guests. The network sum includes both ends of each inter-VM transfer.</text>
+<text x="32" y="687" fill="#16344C" font-size="17" font-weight="normal" text-anchor="start">Disk counters include guest background activity. Small write differences can vary with filesystem flushes.</text>
+</g></svg>

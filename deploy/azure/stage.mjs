@@ -10,8 +10,8 @@ function pack(name, files) {
   execFileSync('tar', ['-czf', resolve(stage, name + '-public.tgz'), ...files], {cwd: root});
 }
 const service = ['Dockerfile', '.dockerignore', 'src/http.mjs', 'src/schema.mjs',
-  'src/inference.mjs', 'deploy/gateway.mjs', 'deploy/azure/start.sh'];
+  'src/inference.mjs', 'deploy/gateway.mjs', 'deploy/azure/start.sh', 'deploy/vm/sample.py'];
 pack('cloud', [...service,'deploy/init.mjs','deploy/openssl.cnf','models/full.json','models/six.json']);
-pack('edge', service);
+pack('edge', [...service, 'deploy/azure/measure.py']);
 pack('client', ['deploy/client.mjs','deploy/check.mjs','deploy/measure.mjs',
   'src/data.mjs','data/uci-ckd.csv','evidence/oof.csv']);

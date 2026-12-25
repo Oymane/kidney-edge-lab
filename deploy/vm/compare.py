@@ -64,37 +64,44 @@ def host_stats(idle, loaded):
 
 def chart(root, rows):
     # Each panel starts at zero and uses its own unit.
-    svg = ['<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="652" viewBox="0 0 1100 652">',
-           '<title>Local VM resource comparison</title>',
+    cloud = any(row['case'].startswith('azure-') for row in rows)
+    extra = 39 if cloud else 0
+    height = 652+2*extra
+    title = 'Local and Azure VM comparison' if cloud else 'Local VM comparison'
+    svg = [f'<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="{height}" viewBox="0 0 1100 {height}">',
+           '<title>'+title+'</title>',
            '<rect width="1100" height="652" fill="white"/>',
            '<g font-family="Arial, sans-serif" fill="#16344C">']
     def text(x, y, label, size=17, bold=False, color='#16344C', anchor='start'):
         weight = 'bold' if bold else 'normal'
         svg.append(f'<text x="{x}" y="{y}" fill="{color}" font-size="{size}" '
                    f'font-weight="{weight}" text-anchor="{anchor}">{label}</text>')
-    text(32, 44, 'Kidney Edge Lab   /   Local VM comparison', 28, True)
+    text(32, 44, 'Kidney Edge Lab   /   '+title, 28, True)
     total = int(rows[0]['requests']+rows[0]['warmups'])
-    text(32, 78, f'Mean per pass across two test orders, {total:,} requests including warm-ups. Each VM had 2 vCPUs and 2 GiB of RAM.', 17)
+    text(32, 78, f'Mean of two passes per setup, {total:,} requests including warm-ups. The Azure edge VM also ran the client.' if cloud else
+         f'Mean per pass across two test orders, {total:,} requests including warm-ups. Each VM had 2 vCPUs and 2 GiB of RAM.', 17)
     panels = [('busy_s', 'CPU time', 'core-seconds', 1),
               ('ram_mib', 'Memory in use', 'MiB', 1),
               ('write_kib', 'Virtual disk writes', 'KiB', 0),
               ('network_mib', 'Guest network traffic', 'MiB sent + received', 2)]
     for j,(key,title,unit,places) in enumerate(panels):
-        x,y = 32+530*(j%2),128+227*(j//2)
+        x,y = 32+530*(j%2),128+(227+extra)*(j//2)
         text(x,y,title,21,True)
         text(x+493,y,unit,16,False,'#526578','end')
         high = max(row[key] for row in rows) or 1
         for i,row in enumerate(rows):
             v = row[key]
-            count,kind = row['case'].split('-')
+            count,kind = row['case'].split('-')[-2:]
             label = ('1 VM' if count=='1' else '2 VMs')+' / '+('Docker' if kind=='docker' else 'native')
             fill = '#047B75' if kind=='docker' else '#2E5486'
+            if row['case'].startswith('azure-'):
+                label,fill = 'Azure / Docker','#B54B14'
             top = y+21+39*i
             text(x,top+16,label,16)
             svg.append(f'<rect x="{x+148}" y="{top}" width="{258*v/high:.2f}" height="19" fill="{fill}"/>')
             text(x+493,top+16,f'{v:,.{places}f}',17,True,anchor='end')
-    text(32,579,'Totals cover the active guests. The network sum includes both ends of each inter-VM transfer.',17)
-    text(32,609,'Disk counters include guest background activity. Small write differences can vary with filesystem flushes.',17)
+    text(32,579+2*extra,'Totals cover the active guests. The network sum includes both ends of each inter-VM transfer.',17)
+    text(32,609+2*extra,'Disk counters include guest background activity. Small write differences can vary with filesystem flushes.',17)
     svg.append('</g></svg>')
     (root/'comparison.svg').write_text('\n'.join(svg)+'\n',encoding='utf-8')
 

@@ -1,0 +1,4 @@
+"armRegionName","productName","meterName","retailPrice","unitOfMeasure","currencyCode","effectiveStartDate"
+"switzerlandnorth","Virtual Machines Basv2 Series","B2ats v2","0.0119","1 Hour","USD","9/1/2023 12:00:00 AM"
+"switzerlandnorth","IP Addresses","Standard IPv4 Static Public IP","0.005","1 Hour","USD","6/1/2018 12:00:00 AM"
+"switzerlandnorth","Standard SSD Managed Disks","E4 LRS Disk","2.88","1/Month","USD","8/1/2019 12:00:00 AM"
