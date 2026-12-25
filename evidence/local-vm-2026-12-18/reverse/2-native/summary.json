@@ -1,0 +1,795 @@
+{
+  "time": "2026-12-18T11:35:19.542Z",
+  "client": "v22.14.0",
+  "service": "v22.14.0",
+  "cpu": "12th Gen Intel(R) Core(TM) i5-12450H",
+  "host": "linux 6.18.33.2-microsoft-standard-WSL2",
+  "warmup": 32,
+  "rounds": 4,
+  "trials": [
+    {
+      "round": 1,
+      "concurrency": 1,
+      "mode": "direct",
+      "count": 400,
+      "elapsed": 727.309097,
+      "bytes": 116729,
+      "services": {
+        "cloud": {
+          "cpuMs": 296.221,
+          "cpuPct": 40.728350741362995,
+          "endRssMiB": 68.765625,
+          "processHighMiB": 68.765625,
+          "bytes": 116729
+        }
+      },
+      "mean": 1.8013282325000046,
+      "p50": 1.6369214999999713,
+      "p95": 3.232641000000058,
+      "rps": 549.9724967691419
+    },
+    {
+      "round": 1,
+      "concurrency": 1,
+      "mode": "edge",
+      "count": 400,
+      "elapsed": 3446.327338,
+      "bytes": 25504,
+      "services": {
+        "edge": {
+          "cpuMs": 2341.108,
+          "cpuPct": 67.9305176321008,
+          "endRssMiB": 79.2109375,
+          "processHighMiB": 79.2109375,
+          "bytes": 116729
+        },
+        "cloud": {
+          "cpuMs": 772.915,
+          "cpuPct": 22.427207986822985,
+          "endRssMiB": 68.5703125,
+          "processHighMiB": 70.05078125,
+          "bytes": 25504
+        }
+      },
+      "mean": 8.594414825,
+      "p50": 5.243544500000098,
+      "p95": 25.47460000000001,
+      "rps": 116.06558541015758
+    },
+    {
+      "round": 1,
+      "concurrency": 1,
+      "mode": "aiDirect",
+      "count": 400,
+      "elapsed": 680.2000600000001,
+      "bytes": 116850,
+      "services": {
+        "cloud": {
+          "cpuMs": 277.568,
+          "cpuPct": 40.806817923538546,
+          "endRssMiB": 68.5625,
+          "processHighMiB": 70.05078125,
+          "bytes": 116850
+        }
+      },
+      "mean": 1.6949242025000126,
+      "p50": 1.4294030000005478,
+      "p95": 3.1198169999997845,
+      "rps": 588.0622827348765
+    },
+    {
+      "round": 1,
+      "concurrency": 1,
+      "mode": "aiEdge",
+      "count": 400,
+      "elapsed": 2133.7419069999996,
+      "bytes": 26000,
+      "services": {
+        "edge": {
+          "cpuMs": 1206.666,
+          "cpuPct": 56.55163804213553,
+          "endRssMiB": 82.046875,
+          "processHighMiB": 82.046875,
+          "bytes": 116850
+        },
+        "cloud": {
+          "cpuMs": 375.291,
+          "cpuPct": 17.58839711442196,
+          "endRssMiB": 69.015625,
+          "processHighMiB": 70.05078125,
+          "bytes": 26000
+        }
+      },
+      "mean": 5.325448097499984,
+      "p50": 4.3831835000000865,
+      "p95": 10.165267000000313,
+      "rps": 187.4640970811659
+    },
+    {
+      "round": 1,
+      "concurrency": 8,
+      "mode": "direct",
+      "count": 400,
+      "elapsed": 306.5035909999997,
+      "bytes": 116729,
+      "services": {
+        "cloud": {
+          "cpuMs": 215.359,
+          "cpuPct": 70.26312458440339,
+          "endRssMiB": 69.3515625,
+          "processHighMiB": 70.05078125,
+          "bytes": 116729
+        }
+      },
+      "mean": 6.0923601549999855,
+      "p50": 4.972382500000094,
+      "p95": 11.769594999999754,
+      "rps": 1305.0418061822982
+    },
+    {
+      "round": 1,
+      "concurrency": 8,
+      "mode": "edge",
+      "count": 400,
+      "elapsed": 1000.0456870000016,
+      "bytes": 25504,
+      "services": {
+        "edge": {
+          "cpuMs": 1017.538,
+          "cpuPct": 101.74915138652042,
+          "endRssMiB": 84.99609375,
+          "processHighMiB": 84.99609375,
+          "bytes": 116729
+        },
+        "cloud": {
+          "cpuMs": 328.507,
+          "cpuPct": 32.84919921863524,
+          "endRssMiB": 69.44921875,
+          "processHighMiB": 70.6328125,
+          "bytes": 25504
+        }
+      },
+      "mean": 19.88920200249995,
+      "p50": 18.306135999999242,
+      "p95": 35.75782900000013,
+      "rps": 399.981726034882
+    },
+    {
+      "round": 1,
+      "concurrency": 8,
+      "mode": "aiDirect",
+      "count": 400,
+      "elapsed": 337.69317500000034,
+      "bytes": 116850,
+      "services": {
+        "cloud": {
+          "cpuMs": 309.475,
+          "cpuPct": 91.64384207646475,
+          "endRssMiB": 71.50390625,
+          "processHighMiB": 74.28515625,
+          "bytes": 116850
+        }
+      },
+      "mean": 6.734702609999982,
+      "p50": 4.556197000000793,
+      "p95": 16.809581999999864,
+      "rps": 1184.507208355631
+    },
+    {
+      "round": 1,
+      "concurrency": 8,
+      "mode": "aiEdge",
+      "count": 400,
+      "elapsed": 1078.3019640000002,
+      "bytes": 26000,
+      "services": {
+        "edge": {
+          "cpuMs": 1091.457,
+          "cpuPct": 101.21997700451186,
+          "endRssMiB": 86.56640625,
+          "processHighMiB": 86.56640625,
+          "bytes": 116850
+        },
+        "cloud": {
+          "cpuMs": 318.143,
+          "cpuPct": 29.504073128072307,
+          "endRssMiB": 71.50390625,
+          "processHighMiB": 74.28515625,
+          "bytes": 26000
+        }
+      },
+      "mean": 21.005113829999992,
+      "p50": 14.619795000000522,
+      "p95": 56.83506800000032,
+      "rps": 370.9536042354829
+    },
+    {
+      "round": 2,
+      "concurrency": 8,
+      "mode": "edge",
+      "count": 400,
+      "elapsed": 1407.9811770000015,
+      "bytes": 25504,
+      "services": {
+        "edge": {
+          "cpuMs": 1423.61,
+          "cpuPct": 101.11001647289766,
+          "endRssMiB": 88.3671875,
+          "processHighMiB": 88.3671875,
+          "bytes": 116729
+        },
+        "cloud": {
+          "cpuMs": 500.978,
+          "cpuPct": 35.58129953608034,
+          "endRssMiB": 70.8125,
+          "processHighMiB": 74.28515625,
+          "bytes": 25504
+        }
+      },
+      "mean": 28.070569977499964,
+      "p50": 13.779921499999546,
+      "p95": 104.65654699999868,
+      "rps": 284.0947070416692
+    },
+    {
+      "round": 2,
+      "concurrency": 8,
+      "mode": "aiDirect",
+      "count": 400,
+      "elapsed": 167.1264599999995,
+      "bytes": 116850,
+      "services": {
+        "cloud": {
+          "cpuMs": 116.04,
+          "cpuPct": 69.4324525272661,
+          "endRssMiB": 70.8125,
+          "processHighMiB": 74.28515625,
+          "bytes": 116850
+        }
+      },
+      "mean": 3.3293172474999526,
+      "p50": 2.7180889999999636,
+      "p95": 6.699847999998383,
+      "rps": 2393.3971915638085
+    },
+    {
+      "round": 2,
+      "concurrency": 8,
+      "mode": "aiEdge",
+      "count": 400,
+      "elapsed": 656.2193129999996,
+      "bytes": 26000,
+      "services": {
+        "edge": {
+          "cpuMs": 662.453,
+          "cpuPct": 100.94993958216531,
+          "endRssMiB": 89.13671875,
+          "processHighMiB": 89.13671875,
+          "bytes": 116850
+        },
+        "cloud": {
+          "cpuMs": 232.201,
+          "cpuPct": 35.38466415114487,
+          "endRssMiB": 71.30859375,
+          "processHighMiB": 74.28515625,
+          "bytes": 26000
+        }
+      },
+      "mean": 13.087353530000014,
+      "p50": 11.169455500000367,
+      "p95": 32.668094999999084,
+      "rps": 609.5523128865917
+    },
+    {
+      "round": 2,
+      "concurrency": 8,
+      "mode": "direct",
+      "count": 400,
+      "elapsed": 164.74774699999944,
+      "bytes": 116729,
+      "services": {
+        "cloud": {
+          "cpuMs": 100.783,
+          "cpuPct": 61.174129440447125,
+          "endRssMiB": 71.30859375,
+          "processHighMiB": 74.28515625,
+          "bytes": 116729
+        }
+      },
+      "mean": 3.277367845000008,
+      "p50": 2.360618499999873,
+      "p95": 8.176817999999912,
+      "rps": 2427.954295484243
+    },
+    {
+      "round": 2,
+      "concurrency": 1,
+      "mode": "edge",
+      "count": 400,
+      "elapsed": 2079.8415719999994,
+      "bytes": 25504,
+      "services": {
+        "edge": {
+          "cpuMs": 1330.071,
+          "cpuPct": 63.95059209827162,
+          "endRssMiB": 89.796875,
+          "processHighMiB": 89.796875,
+          "bytes": 116729
+        },
+        "cloud": {
+          "cpuMs": 316.853,
+          "cpuPct": 15.234477676841058,
+          "endRssMiB": 71.30859375,
+          "processHighMiB": 74.28515625,
+          "bytes": 25504
+        }
+      },
+      "mean": 5.181119545000015,
+      "p50": 4.273215000000164,
+      "p95": 10.047741000000315,
+      "rps": 192.3223409826141
+    },
+    {
+      "round": 2,
+      "concurrency": 1,
+      "mode": "aiDirect",
+      "count": 400,
+      "elapsed": 599.9208500000022,
+      "bytes": 116850,
+      "services": {
+        "cloud": {
+          "cpuMs": 213.049,
+          "cpuPct": 35.51285140364753,
+          "endRssMiB": 71.30859375,
+          "processHighMiB": 74.28515625,
+          "bytes": 116850
+        }
+      },
+      "mean": 1.4968046550000964,
+      "p50": 1.2077955000004295,
+      "p95": 3.1017229999997653,
+      "rps": 666.7546227139771
+    },
+    {
+      "round": 2,
+      "concurrency": 1,
+      "mode": "aiEdge",
+      "count": 400,
+      "elapsed": 1757.6372389999997,
+      "bytes": 26000,
+      "services": {
+        "edge": {
+          "cpuMs": 975.507,
+          "cpuPct": 55.50104301129911,
+          "endRssMiB": 90.109375,
+          "processHighMiB": 90.109375,
+          "bytes": 116850
+        },
+        "cloud": {
+          "cpuMs": 280.361,
+          "cpuPct": 15.951016158459991,
+          "endRssMiB": 71.30859375,
+          "processHighMiB": 74.28515625,
+          "bytes": 26000
+        }
+      },
+      "mean": 4.389899920000053,
+      "p50": 3.7837259999996604,
+      "p95": 8.106652999998914,
+      "rps": 227.57824602508896
+    },
+    {
+      "round": 2,
+      "concurrency": 1,
+      "mode": "direct",
+      "count": 400,
+      "elapsed": 706.2790219999988,
+      "bytes": 116729,
+      "services": {
+        "cloud": {
+          "cpuMs": 242.103,
+          "cpuPct": 34.27866218005841,
+          "endRssMiB": 71.30859375,
+          "processHighMiB": 74.28515625,
+          "bytes": 116729
+        }
+      },
+      "mean": 1.7497270324999863,
+      "p50": 1.5400810000010097,
+      "p95": 2.976423000000068,
+      "rps": 566.3484084056523
+    },
+    {
+      "round": 3,
+      "concurrency": 1,
+      "mode": "aiDirect",
+      "count": 400,
+      "elapsed": 695.7800610000013,
+      "bytes": 116850,
+      "services": {
+        "cloud": {
+          "cpuMs": 236.024,
+          "cpuPct": 33.92221381865663,
+          "endRssMiB": 71.30859375,
+          "processHighMiB": 74.28515625,
+          "bytes": 116850
+        }
+      },
+      "mean": 1.7358127099999456,
+      "p50": 1.4926489999998012,
+      "p95": 3.2598760000000766,
+      "rps": 574.8943127589844
+    },
+    {
+      "round": 3,
+      "concurrency": 1,
+      "mode": "aiEdge",
+      "count": 400,
+      "elapsed": 2374.1934330000004,
+      "bytes": 26000,
+      "services": {
+        "edge": {
+          "cpuMs": 1480.959,
+          "cpuPct": 62.37735221635582,
+          "endRssMiB": 90.625,
+          "processHighMiB": 90.625,
+          "bytes": 116850
+        },
+        "cloud": {
+          "cpuMs": 440.638,
+          "cpuPct": 18.55948188026177,
+          "endRssMiB": 71.30859375,
+          "processHighMiB": 74.28515625,
+          "bytes": 26000
+        }
+      },
+      "mean": 5.931134597499968,
+      "p50": 4.7384245000012015,
+      "p95": 13.311448000000382,
+      "rps": 168.47826905770063
+    },
+    {
+      "round": 3,
+      "concurrency": 1,
+      "mode": "direct",
+      "count": 400,
+      "elapsed": 884.5445800000016,
+      "bytes": 116729,
+      "services": {
+        "cloud": {
+          "cpuMs": 360.124,
+          "cpuPct": 40.71292822799269,
+          "endRssMiB": 71.30859375,
+          "processHighMiB": 74.28515625,
+          "bytes": 116729
+        }
+      },
+      "mean": 2.193367504999933,
+      "p50": 1.9999094999984663,
+      "p95": 4.026560000002064,
+      "rps": 452.210107940517
+    },
+    {
+      "round": 3,
+      "concurrency": 1,
+      "mode": "edge",
+      "count": 400,
+      "elapsed": 2397.975306999997,
+      "bytes": 25504,
+      "services": {
+        "edge": {
+          "cpuMs": 1370.777,
+          "cpuPct": 57.16393308965804,
+          "endRssMiB": 90.625,
+          "processHighMiB": 90.625,
+          "bytes": 116729
+        },
+        "cloud": {
+          "cpuMs": 437.086,
+          "cpuPct": 18.227293614078928,
+          "endRssMiB": 71.30859375,
+          "processHighMiB": 74.28515625,
+          "bytes": 25504
+        }
+      },
+      "mean": 5.968254350000007,
+      "p50": 4.70520949999991,
+      "p95": 13.47775399999955,
+      "rps": 166.80738906374424
+    },
+    {
+      "round": 3,
+      "concurrency": 8,
+      "mode": "aiDirect",
+      "count": 400,
+      "elapsed": 315.54715999999826,
+      "bytes": 116850,
+      "services": {
+        "cloud": {
+          "cpuMs": 265.685,
+          "cpuPct": 84.19819085045845,
+          "endRssMiB": 71.5625,
+          "processHighMiB": 74.28515625,
+          "bytes": 116850
+        }
+      },
+      "mean": 6.290485802500098,
+      "p50": 5.420822000000044,
+      "p95": 10.523859000000812,
+      "rps": 1267.6393601514342
+    },
+    {
+      "round": 3,
+      "concurrency": 8,
+      "mode": "aiEdge",
+      "count": 400,
+      "elapsed": 1000.1021040000014,
+      "bytes": 26000,
+      "services": {
+        "edge": {
+          "cpuMs": 1000.444,
+          "cpuPct": 100.03418610946133,
+          "endRssMiB": 90.93359375,
+          "processHighMiB": 90.93359375,
+          "bytes": 116850
+        },
+        "cloud": {
+          "cpuMs": 372.073,
+          "cpuPct": 37.20350137369569,
+          "endRssMiB": 71.5625,
+          "processHighMiB": 74.28515625,
+          "bytes": 26000
+        }
+      },
+      "mean": 19.93528816750014,
+      "p50": 16.33575800000108,
+      "p95": 51.61342399999921,
+      "rps": 399.95916256966444
+    },
+    {
+      "round": 3,
+      "concurrency": 8,
+      "mode": "direct",
+      "count": 400,
+      "elapsed": 156.94436000000132,
+      "bytes": 116729,
+      "services": {
+        "cloud": {
+          "cpuMs": 116.023,
+          "cpuPct": 73.92619906825516,
+          "endRssMiB": 71.5625,
+          "processHighMiB": 74.28515625,
+          "bytes": 116729
+        }
+      },
+      "mean": 3.1197585625000466,
+      "p50": 2.6050785000006726,
+      "p95": 6.194575999998051,
+      "rps": 2548.673937693566
+    },
+    {
+      "round": 3,
+      "concurrency": 8,
+      "mode": "edge",
+      "count": 400,
+      "elapsed": 547.2500980000004,
+      "bytes": 25504,
+      "services": {
+        "edge": {
+          "cpuMs": 546.368,
+          "cpuPct": 99.83881263736194,
+          "endRssMiB": 90.93359375,
+          "processHighMiB": 90.93359375,
+          "bytes": 116729
+        },
+        "cloud": {
+          "cpuMs": 186.52,
+          "cpuPct": 34.08313688415271,
+          "endRssMiB": 71.5625,
+          "processHighMiB": 74.28515625,
+          "bytes": 25504
+        }
+      },
+      "mean": 10.881085337500007,
+      "p50": 9.453546499998993,
+      "p95": 21.14978699999847,
+      "rps": 730.9272332007872
+    },
+    {
+      "round": 4,
+      "concurrency": 8,
+      "mode": "aiEdge",
+      "count": 400,
+      "elapsed": 587.2887550000014,
+      "bytes": 26000,
+      "services": {
+        "edge": {
+          "cpuMs": 605.418,
+          "cpuPct": 103.08693889430909,
+          "endRssMiB": 90.93359375,
+          "processHighMiB": 90.93359375,
+          "bytes": 116850
+        },
+        "cloud": {
+          "cpuMs": 211.463,
+          "cpuPct": 36.006648892843096,
+          "endRssMiB": 71.76953125,
+          "processHighMiB": 74.28515625,
+          "bytes": 26000
+        }
+      },
+      "mean": 11.707183322499986,
+      "p50": 9.99590999999964,
+      "p95": 26.33112500000061,
+      "rps": 681.0959627517456
+    },
+    {
+      "round": 4,
+      "concurrency": 8,
+      "mode": "direct",
+      "count": 400,
+      "elapsed": 155.95280800000182,
+      "bytes": 116729,
+      "services": {
+        "cloud": {
+          "cpuMs": 108.18,
+          "cpuPct": 69.36713829480951,
+          "endRssMiB": 71.76953125,
+          "processHighMiB": 74.28515625,
+          "bytes": 116729
+        }
+      },
+      "mean": 3.0991928100000132,
+      "p50": 2.2033805000010034,
+      "p95": 6.730651999998372,
+      "rps": 2564.87847272359
+    },
+    {
+      "round": 4,
+      "concurrency": 8,
+      "mode": "edge",
+      "count": 400,
+      "elapsed": 486.64846500000203,
+      "bytes": 25504,
+      "services": {
+        "edge": {
+          "cpuMs": 521.993,
+          "cpuPct": 107.26284732039542,
+          "endRssMiB": 90.93359375,
+          "processHighMiB": 90.93359375,
+          "bytes": 116729
+        },
+        "cloud": {
+          "cpuMs": 179.585,
+          "cpuPct": 36.90240757257896,
+          "endRssMiB": 71.76953125,
+          "processHighMiB": 74.28515625,
+          "bytes": 25504
+        }
+      },
+      "mean": 9.654096707499884,
+      "p50": 9.010999999998603,
+      "p95": 14.853015000000596,
+      "rps": 821.9485496579103
+    },
+    {
+      "round": 4,
+      "concurrency": 8,
+      "mode": "aiDirect",
+      "count": 400,
+      "elapsed": 125.72278599999845,
+      "bytes": 116850,
+      "services": {
+        "cloud": {
+          "cpuMs": 92.455,
+          "cpuPct": 73.53877760869946,
+          "endRssMiB": 71.76953125,
+          "processHighMiB": 74.28515625,
+          "bytes": 116850
+        }
+      },
+      "mean": 2.5033065224999884,
+      "p50": 2.1353574999975535,
+      "p95": 4.846059999999852,
+      "rps": 3181.603054835302
+    },
+    {
+      "round": 4,
+      "concurrency": 1,
+      "mode": "aiEdge",
+      "count": 400,
+      "elapsed": 1913.6902499999997,
+      "bytes": 26000,
+      "services": {
+        "edge": {
+          "cpuMs": 961.522,
+          "cpuPct": 50.24439038658426,
+          "endRssMiB": 90.93359375,
+          "processHighMiB": 90.93359375,
+          "bytes": 116850
+        },
+        "cloud": {
+          "cpuMs": 317.815,
+          "cpuPct": 16.6074420873493,
+          "endRssMiB": 72.02734375,
+          "processHighMiB": 74.28515625,
+          "bytes": 26000
+        }
+      },
+      "mean": 4.780207235000052,
+      "p50": 4.049430500002927,
+      "p95": 8.621642000001884,
+      "rps": 209.020242434741
+    },
+    {
+      "round": 4,
+      "concurrency": 1,
+      "mode": "direct",
+      "count": 400,
+      "elapsed": 695.6803250000012,
+      "bytes": 116729,
+      "services": {
+        "cloud": {
+          "cpuMs": 239.223,
+          "cpuPct": 34.386914708274894,
+          "endRssMiB": 72.02734375,
+          "processHighMiB": 74.28515625,
+          "bytes": 116729
+        }
+      },
+      "mean": 1.725026860000162,
+      "p50": 1.5871615000032762,
+      "p95": 2.8625470000042696,
+      "rps": 574.9767323087646
+    },
+    {
+      "round": 4,
+      "concurrency": 1,
+      "mode": "edge",
+      "count": 400,
+      "elapsed": 1782.013261,
+      "bytes": 25504,
+      "services": {
+        "edge": {
+          "cpuMs": 866.163,
+          "cpuPct": 48.60586724893064,
+          "endRssMiB": 91.1875,
+          "processHighMiB": 91.1875,
+          "bytes": 116729
+        },
+        "cloud": {
+          "cpuMs": 299.173,
+          "cpuPct": 16.78848337144894,
+          "endRssMiB": 72.02734375,
+          "processHighMiB": 74.28515625,
+          "bytes": 25504
+        }
+      },
+      "mean": 4.439049799999739,
+      "p50": 3.7439460000023246,
+      "p95": 7.845649000002595,
+      "rps": 224.46522074450488
+    },
+    {
+      "round": 4,
+      "concurrency": 1,
+      "mode": "aiDirect",
+      "count": 400,
+      "elapsed": 740.3220080000028,
+      "bytes": 116850,
+      "services": {
+        "cloud": {
+          "cpuMs": 268.609,
+          "cpuPct": 36.28272523272048,
+          "endRssMiB": 72.02734375,
+          "processHighMiB": 74.28515625,
+          "bytes": 116850
+        }
+      },
+      "mean": 1.8473543250002877,
+      "p50": 1.7330279999987397,
+      "p95": 2.9101060000029975,
+      "rps": 540.3054288236133
+    }
+  ]
+}

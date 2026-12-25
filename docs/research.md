@@ -24,6 +24,10 @@ Four rounds rotate route order and alternate which concurrency runs first. There
 - Advance CPU time counters by user plus system microseconds and divide by elapsed wall time. The results express percentages of one core. The services also sample resident memory at trial end and track process high-water observations after requests. Each process spans trials. Avoid interpreting the process maximum as a trial-specific peak.
 - Run `python tools/audit.py` to cross-check the published measurements independently. The [earlier pilot](pilot/summary.json) used uncoupled host processes without TLS and had a different memory protocol. Keep these results separate.
 
+## Local deployment comparison
+
+The [follow-up experiment](../evidence/local-vm-2026-12-18/README.md) repeats the workload on one or two local Linux VMs, with and without Docker. It adds guest CPU, memory, virtual disk and network interface counters. The original Docker Desktop table measures process resources and JSON request bodies, so the two datasets have different measurement boundaries.
+
 ## AI and explainability
 
 `ml/train.py` creates five reproducible stratified folds with seed 42. It maps known categories to binary values. Fold training medians replace missing entries in both splits. Standardization for logistic regression is fit only on the training rows. XGBoost uses 80 depth-three trees, a learning rate of 0.08 and CUDA. No tuning or test-fold threshold adjustment is performed.

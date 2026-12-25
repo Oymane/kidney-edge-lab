@@ -6,7 +6,7 @@ import { score } from '../src/inference.mjs';
 
 const role = process.env.ROLE;
 const local = role === 'edge';
-const file = name => readFileSync('/run/lab/' + name);
+const file = name => readFileSync((process.env.LAB_CONFIG_DIR || '/run/lab') + '/' + name);
 const { tokens, upstream } = JSON.parse(file('config.json'));
 const counts = { requests: 0, bytes: 0, failures: 0 };
 let peak = process.memoryUsage.rss();
@@ -39,7 +39,7 @@ createServer({ cert: file('cert.pem'), key: file('key.pem'), minVersion: 'TLSv1.
       if (local) {
         const dest = ai ? '/six' : '/flags';
         try {
-          const result = await post({ url: 'https://cloud:8443' + dest, token: upstream[dest] },
+          const result = await post({ url: 'https://' + (process.env.LAB_CLOUD_HOST || 'cloud:8443') + dest, token: upstream[dest] },
             ai ? project(data) : minimize(data));
           return send(200, result);
         } catch {
@@ -55,4 +55,5 @@ createServer({ cert: file('cert.pem'), key: file('key.pem'), minVersion: 'TLSv1.
     } finally {
       peak = Math.max(peak, process.memoryUsage.rss());
     }
-  }).listen(8443, '0.0.0.0', () => console.log(role + ' ready on HTTPS 8443'));
+  }).listen(Number(process.env.LAB_PORT || 8443), process.env.LAB_BIND || '0.0.0.0',
+    () => console.log(role + ' ready on HTTPS'));

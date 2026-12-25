@@ -11,7 +11,8 @@ if (!process.env.KIDNEY_LOCAL_TLS) {
 }
 const creds = JSON.parse(readFileSync('.runtime/client.json'));
 export function endpoint(role, path) {
-  return { url: `https://127.0.0.1:${role === 'edge' ? 9444 : 9443}${path}`, token: creds[role][path] };
+  const host = process.env['LAB_' + role.toUpperCase() + '_IP'] || '127.0.0.1';
+  return { url: `https://${host}:${role === 'edge' ? 9444 : 9443}${path}`, token: creds[role][path] };
 }
 export const lab = {
   direct: endpoint('cloud', '/record'), edge: endpoint('edge', '/record'),

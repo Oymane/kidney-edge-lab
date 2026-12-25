@@ -17,6 +17,10 @@ The missing-field check agreed on every example. For classification, XGBoost mat
 
 **Scope of the savings.** The cloud received less information. The edge saw the full example first. Including both JSON hops, the filtered AI path carried 142,850 request-body bytes per trial. The two containers ran on the same Docker Desktop host. Their timings exclude form entry, Android upload and HTTP headers.
 
+## Local VM comparison
+
+The [one- and two-VM experiment](evidence/local-vm-2026-12-18/README.md) compares native Node.js and Docker on Debian guests. It measures CPU time, RAM, disk I/O and network traffic across 102,400 timed requests. The [reproduction guide](deploy/vm/README.md) explains the local KVM setup. These runs are separate from the Docker Desktop results above.
+
 ## Reproduce on Windows
 
 Use Node.js 22.14 or newer, npm, OpenSSL 3 on PATH and Docker Desktop in Linux container mode. In PowerShell run
