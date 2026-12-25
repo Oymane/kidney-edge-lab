@@ -14,6 +14,7 @@
     "benchmark": "node src/benchmark.mjs",
     "lab:up": "node deploy/init.mjs && docker compose up -d --build --wait",
     "lab:check": "node deploy/check.mjs",
+    "lab:review": "node deploy/review.mjs",
     "lab:mobile": "node deploy/mobile.mjs",
     "lab:run": "node deploy/measure.mjs",
     "lab:stats": "node deploy/monitor.mjs",

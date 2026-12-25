@@ -58,14 +58,15 @@ def compact(node):
 
 
 def write(file, data, indent=2):
-    Path(file).write_text(json.dumps(data, indent=indent, allow_nan=False) + "\n", encoding="utf-8")
+    Path(file).write_text(json.dumps(data, indent=indent, allow_nan=False) + "\n", encoding="utf-8", newline="\n")
 
 
-def run(device):
+def run(device, output_dir):
     rows, y, sha = read()
-    out = Path("evidence")
-    out.mkdir(exist_ok=True)
-    Path("models").mkdir(exist_ok=True)
+    out = output_dir / "evidence"
+    snapshots = output_dir / "models"
+    out.mkdir(exist_ok=True, parents=True)
+    snapshots.mkdir(exist_ok=True, parents=True)
     gpu = subprocess.check_output(["nvidia-smi", "--query-gpu=name,driver_version",
                                    "--format=csv,noheader", "-i", "0"], text=True).strip() if device == "cuda" else None
     result = dict(seed=SEED, params=PARAMS, rounds=ROUNDS, inputSha256=sha,
@@ -102,7 +103,7 @@ def run(device):
                   f"AUC {fold_metrics['xgb'][-1]['auc']:.4f}", flush=True)
             if fold == 1:
                 # Fixed demo model, never selected on performance. JS consumes numeric tree splits.
-                write(f"models/{label}.json", dict(fields=fields, medians=medians.tolist(), codes=CODES,
+                write(snapshots / f"{label}.json", dict(fields=fields, medians=medians.tolist(), codes=CODES,
                       trees=[compact(json.loads(t)) for t in model.get_dump(dump_format="json")]), None)
         for kind, pred in predictions.items():
             key = f"{kind}_{label}"
@@ -123,4 +124,7 @@ def run(device):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--device", choices=["cuda", "cpu"], default="cuda")
-    run(parser.parse_args().device)
+    parser.add_argument("--output-dir", type=Path, default=Path("results/refit"),
+                        help="Parent of models/ and evidence/. Use . only to replace published files.")
+    args = parser.parse_args()
+    run(args.device, args.output_dir)

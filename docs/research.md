@@ -30,9 +30,23 @@ The [follow-up experiment](../evidence/local-vm-2026-12-18/README.md) repeats th
 
 ## AI and explainability
 
+The [paired model review](../ml/README.md) explains how errors move between the 24- and six-input versions. Run `python ml/review.py` for row-level transitions. The [saved comparison](../evidence/ml-review.json) adds two fresh training repeats. The [paper](../submission/Research-paper.pdf) addresses RQ1 on pages 6–8, RQ2 on pages 3 and 9, and RQ3 on pages 6 and 9. Page 10 discusses all three.
+
+
 `ml/train.py` creates five reproducible stratified folds with seed 42. It maps known categories to binary values. Fold training medians replace missing entries in both splits. Standardization for logistic regression is fit only on the training rows. XGBoost uses 80 depth-three trees, a learning rate of 0.08 and CUDA. No tuning or test-fold threshold adjustment is performed.
 
 One held-out score per row supplies the [pooled and fold metrics](../evidence/training.json). CKD is the positive class. The decision threshold is 0.5. Mean absolute SHAP contributions use out-of-fold predictions and raw margins. The two [CPU inference snapshots](../models/) correspond to the first fold. `npm run lab:check` verifies all 160 held-out scores over TLS to within 0.00001.
+
+## Access and storage review
+
+The [review log](../evidence/service-review.txt) comes from a clean export of revision `69efe72` with the accompanying validation and review changes. This review reran the services and form protocol. It used the saved Docker and VM requests for performance analysis. Those timings apply to the original service code.
+
+- **Data in transit.** The connector checks a public example before calling the services over HTTPS. The local ADB hop uses HTTP. Both the connector and the edge can inspect raw inputs. Missingness and six retained measurements may remain identifying.
+- **Authorization.** The eight distinct credentials cover three edge and five cloud routes. The edge can call only `/flags` and `/six` upstream. Its two upstream credentials each failed against both full cloud routes. The client also holds the two monitoring credentials. Tokens have no built-in expiry. The health endpoint is public on loopback. Role names alone are returned there.
+- **Storage.** Both Compose containers run as the non-root Node user with read-only root filesystems and read-only credential mounts. The application directory in each container contains no CSV and only the cloud has model files. The services process requests in memory. The host keeps the public dataset, experiment files and unencrypted credential files under local filesystem protections. The emulator can retain forms. Disk encryption and automatic deletion remain unverified. Keep `.runtime/` private and use public examples only.
+- **Validation.** Both input sets require exact keys. Numeric fields use the dataset’s string representation. Categorical codes, specific gravity and albumin or sugar grades have explicit domains. A null is allowed. Age cannot carry a yes/no value. The edge rejects bad input before forwarding it. These are format checks, with no clinical interpretation.
+
+Run `npm run lab:review` after `npm run lab:up` and `npm run lab:check` on local Compose. It checks live Docker settings, the role mapping and all four form submissions through a temporary loopback connector. It does not drive an emulator. Keep it separate from benchmarking. The optional `node tools/outage.mjs` deliberately stops this lab’s cloud and restores it. The saved outage test returned HTTP 502 for both filtered routes and verified a successful six-field prediction after recovery.
 
 ## Boundaries
 

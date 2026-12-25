@@ -2,7 +2,7 @@
 
 **How much of a kidney record does a cloud service need?** G4 compares a direct HTTPS upload with an edge filter for two tasks. The Android demo uses [ODK Collect](https://docs.getodk.org/collect-intro/) to replay licensed UCI examples. The original dataset came from UCI independently of the app.
 
-[Research paper](submission/Research-paper.pdf) · [Technical guide](submission/Technical-guide.pdf) · [Video demonstration](submission/Demonstration.mp4) · [Offline explorer](submission/Explorer.html) · [Narration transcript](submission/Transcript.md)
+[Team progress report](submission/G4-Research-Questions-and-Progress.docx) · [Research paper](submission/Research-paper.pdf) · [Technical guide](submission/Technical-guide.pdf) · [Video demonstration](submission/Demonstration.mp4) · [Offline explorer](submission/Explorer.html) · [Narration transcript](submission/Transcript.md)
 
 Download the HTML and open it locally to explore both tasks, two loads and four rounds. The MP4 contains real Android screen recordings with a synthesized English narration and selected output from the experiment.
 
@@ -16,6 +16,17 @@ Download the HTML and open it locally to explore both tasks, two loads and four 
 The missing-field check agreed on every example. For classification, XGBoost matched 394 of 400 recorded labels with 24 predictors and 391 with six. Missed positive labels increased from three to nine. The full logistic baseline matched 399 labels. These figures come from held-out predictions across five folds. The models have no clinical validation.
 
 **Scope of the savings.** The cloud received less information. The edge saw the full example first. Including both JSON hops, the filtered AI path carried 142,850 request-body bytes per trial. The two containers ran on the same Docker Desktop host. Their timings exclude form entry, Android upload and HTTP headers.
+
+## Team review
+
+| Assignment | Evidence |
+|---|---|
+| Hamza Barchan · training and error review | [What changed on the same records](ml/README.md) and [GPU and CPU repeats](evidence/ml-review.json). Both reduced classifiers missed the same nine positives. |
+| Abdelalime Lahbib · edge and access | [Live Compose checks](evidence/service-review.txt) cover credentials, read-only mounts, connector receipts and recovery. [Limits and checks](docs/research.md#access-and-storage-review). |
+| Aymane Boughaleb · deployment and evaluation | [Main audit](tools/audit.py) verifies the published table. [VM evidence](evidence/local-vm-2026-12-18/README.md) covers both placements. |
+| Soulaymane Essate · Android and cloud | [Emulator review](docs/mobile.md#android-and-cloud-review) and 160 served scores. The new connector replay runs independently of Android. |
+
+The [combined report](submission/G4-Research-Questions-and-Progress.docx) covers the Android review on page 6, model errors on page 7 and deployment checks on page 8. The original Android report remains available separately. The baseline for this review was revision `69efe72`. Original timings predate the additional schema checks.
 
 ## Local VM comparison
 
@@ -33,6 +44,7 @@ npm.cmd test
 npm.cmd run audit-data
 npm.cmd run lab:up
 npm.cmd run lab:check
+npm.cmd run lab:review
 npm.cmd run lab:run -- 4
 npm.cmd run lab:stats
 ```
@@ -66,7 +78,7 @@ The connector accepts matching public rows only. No row ID or class label travel
 ## Training and evidence
 
 - [Android and cloud review, 18 December 2026](docs/mobile.md#android-and-cloud-review) includes the four live submissions and 160 score comparisons. See page 6 of the [G4 progress report](submission/G4-Research-Questions-and-Progress-Soulaymane.docx) for Soulaymane Essate’s results.
-- [Training](ml/train.py) uses fold-specific medians, standardized logistic regression and CUDA XGBoost. It checks the training device and verifies SHAP additivity. See [model results](evidence/training.json), [GPU log](evidence/training.txt) and [instructions](submission/Technical-guide.pdf). A GPU is only needed to repeat CUDA training.
+- [Training](ml/train.py) now writes into `results/refit/` by default. [Repeat and compare it](ml/README.md#reproduce-the-comparison) without replacing the published files. It uses fold-specific medians, standardized logistic regression and CUDA XGBoost. It checks the training device and verifies SHAP additivity. See [model results](evidence/training.json), [GPU log](evidence/training.txt) and [instructions](submission/Technical-guide.pdf). A GPU is only needed to repeat CUDA training.
 - [Docker checks](evidence/service-tests.txt) compare 160 deployed scores with Python and test access controls. [Android receipts](evidence/mobile.txt) document each submission. [Outage checks](evidence/outage.txt) verify an unavailable cloud returns 502 and that the reduced path recovers. Running `node tools/outage.mjs` intentionally interrupts this project's cloud service temporarily.
 - [Research design](docs/research.md) · [Literature notes](docs/reading.md) · [Data provenance](data/README.md). The earlier `npm start` and `npm run benchmark` commands remain available for the local, two-form HTTP pilot. Use the `lab:` commands above for the final experiment.
 

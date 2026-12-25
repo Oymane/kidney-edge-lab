@@ -6,13 +6,29 @@ export const panel = {
 };
 export const keys = Object.keys(panel);
 
+// Accept the representations in the pinned UCI export, including explicit nulls.
+const categories = {
+  rbc: ['normal', 'abnormal'], pc: ['normal', 'abnormal'],
+  pcc: ['present', 'notpresent'], ba: ['present', 'notpresent'],
+  appet: ['good', 'poor'],
+  ...Object.fromEntries(['htn', 'dm', 'cad', 'pe', 'ane'].map(k => [k, ['yes', 'no']]))
+};
+function validValue(key, value) {
+  if (value === null) return true;
+  if (typeof value !== 'string' || value.length > 16) return false;
+  if (Object.hasOwn(categories, key)) return categories[key].includes(value);
+  if (key === 'al' || key === 'su') return /^[0-5]$/.test(value);
+  if (key === 'sg') return ['1.005', '1.01', '1.015', '1.02', '1.025'].includes(value);
+  return /^\d+(\.\d+)?$/.test(value);
+}
+
 export function validRecord(record, flags = false) {
   const expected = flags ? keys : fields;
   return record !== null && typeof record === 'object' && !Array.isArray(record)
     && Object.keys(record).length === expected.length
     && expected.every(key => Object.hasOwn(record, key) && (flags
       ? typeof record[key] === 'boolean'
-      : record[key] === null || (typeof record[key] === 'string' && /^[a-z0-9.]{1,16}$/.test(record[key]))));
+      : validValue(key, record[key])));
 }
 
 export function minimize(record) {
@@ -36,6 +52,5 @@ export function project(record) {
 export function validSix(input) {
   return input !== null && typeof input === 'object' && !Array.isArray(input)
     && Object.keys(input).length === six.length
-    && six.every(k => Object.hasOwn(input, k) && (input[k] === null ||
-      (typeof input[k] === 'string' && (/^(yes|no)$/.test(input[k]) || /^\d+(\.\d+)?$/.test(input[k])))));
+    && six.every(k => Object.hasOwn(input, k) && validValue(k, input[k]));
 }

@@ -1,0 +1,157 @@
+{
+  "threshold": 0.5,
+  "rows": 400,
+  "pairs": {
+    "logistic": {
+      "notckd": {
+        "bothCorrect": 150,
+        "newErrors": [],
+        "recovered": [],
+        "bothWrong": []
+      },
+      "ckd": {
+        "bothCorrect": 238,
+        "newErrors": [
+          90,
+          118,
+          167,
+          168,
+          175,
+          182,
+          183,
+          189,
+          210,
+          225,
+          248
+        ],
+        "recovered": [
+          103
+        ],
+        "bothWrong": []
+      }
+    },
+    "xgb": {
+      "notckd": {
+        "bothCorrect": 147,
+        "newErrors": [],
+        "recovered": [
+          274,
+          320,
+          331
+        ],
+        "bothWrong": []
+      },
+      "ckd": {
+        "bothCorrect": 239,
+        "newErrors": [
+          90,
+          118,
+          167,
+          175,
+          183,
+          189,
+          210,
+          225
+        ],
+        "recovered": [
+          1,
+          244
+        ],
+        "bothWrong": [
+          168
+        ]
+      }
+    }
+  },
+  "sharedSixMisses": [
+    90,
+    118,
+    167,
+    168,
+    175,
+    183,
+    189,
+    210,
+    225
+  ],
+  "positiveProfiles": {
+    "xgbSixMisses": {
+      "rows": 9,
+      "noHtnOrDm": 9,
+      "zeroAlbuminAndSg102": 6,
+      "missingBothUrineFields": 3,
+      "anySixMissing": 4
+    },
+    "xgbSixCorrect": {
+      "rows": 241,
+      "noHtnOrDm": 63,
+      "zeroAlbuminAndSg102": 1,
+      "missingBothUrineFields": 36,
+      "anySixMissing": 54
+    }
+  },
+  "refits": [
+    {
+      "device": "cuda",
+      "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU, 621.47",
+      "python": "3.12.16",
+      "numpy": "2.2.6",
+      "sklearn": "1.7.2",
+      "xgboost": "3.0.5",
+      "scores": {
+        "logistic_full": {
+          "maxAbsDelta": 0.0,
+          "changedClasses": 0
+        },
+        "logistic_six": {
+          "maxAbsDelta": 0.0,
+          "changedClasses": 0
+        },
+        "xgb_full": {
+          "maxAbsDelta": 0.0,
+          "changedClasses": 0
+        },
+        "xgb_six": {
+          "maxAbsDelta": 0.0,
+          "changedClasses": 0
+        }
+      },
+      "sameModelMetricsAndShap": true,
+      "sameServingSnapshots": {
+        "full": true,
+        "six": true
+      }
+    },
+    {
+      "device": "cpu",
+      "gpu": null,
+      "python": "3.12.16",
+      "numpy": "2.2.6",
+      "sklearn": "1.7.2",
+      "xgboost": "3.0.5",
+      "scores": {
+        "logistic_full": {
+          "maxAbsDelta": 0.0,
+          "changedClasses": 0
+        },
+        "logistic_six": {
+          "maxAbsDelta": 0.0,
+          "changedClasses": 0
+        },
+        "xgb_full": {
+          "maxAbsDelta": 0.0728614330291748,
+          "changedClasses": 0
+        },
+        "xgb_six": {
+          "maxAbsDelta": 0.04980248212814331,
+          "changedClasses": 0
+        }
+      },
+      "sameModelMetricsAndShap": false,
+      "sameServingSnapshots": {
+        "full": false,
+        "six": false
+      }
+    }
+  ]
+}

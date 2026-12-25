@@ -1,10 +1,12 @@
+import csv
 from pdf_layout import *
 start("Research-paper.pdf","Research paper")
 page("Mobile health   /   Systems study")
 p("What should a kidney research app send to the cloud?",29,34,9,"Title",ink)
 p("A paired evaluation of edge filtering for data completeness and retrospective classification",14,19,13,"Body",green)
+p("Aymane Boughaleb, Hamza Barchan, Soulaymane Essate and Abdelalime Lahbib",10.5,13,5,"Bold",ink)
 h("Abstract")
-p("Mobile research systems often transmit complete records for tasks that need only a subset of the information. We evaluated how much an edge service could withhold while preserving two outcomes on 400 public chronic kidney disease records. An Android form client submitted existing examples through a local connector. Two Docker services supported direct transmission and edge filtering over HTTPS. A controlled replay measured 12,800 requests at two concurrency levels. For completeness checks, the edge replaced 24 fields with six availability flags. For retrospective classification, it forwarded six predefined values. We evaluated logistic regression and GPU-trained gradient boosting with paired five-fold validation. The flag route reduced cloud-bound JSON by 78.2% and preserved every missing-field result. The reduced classification route saved 77.7% of body bytes. Boosting accuracy fell from 98.50% to 97.75%, with nine missed positive labels instead of three. At one request in flight, median classification latency rose from 1.27 to 2.50 milliseconds. These results support task-specific minimization on a single host. They do not establish clinical performance, protection against reidentification or the latency of a remote deployment.")
+p("Mobile research systems often transmit complete records for tasks that need only a subset of the information. We evaluated how much an edge service could withhold while preserving two outcomes on 400 public chronic kidney disease records. An Android form client submitted existing examples through a local connector. Two Docker services supported direct transmission and edge filtering over HTTPS. A controlled replay measured 12,800 requests at two concurrency levels. For completeness checks, the edge replaced 24 fields with six availability flags. For retrospective classification, it forwarded six predefined values. We evaluated logistic regression and GPU-trained gradient boosting with paired five-fold validation. The flag route reduced cloud-bound JSON by 78.2% and preserved every missing-field result. The reduced classification route saved 77.7% of body bytes. Boosting accuracy fell from 98.50% to 97.75%, with nine missed positive labels instead of three. At one request in flight, median classification latency rose from 1.27 to 2.50 milliseconds. A separate 102,400-request VM comparison found higher memory use when services occupied two guests. Read-only containers limited writes, while host and emulator storage remained outside that protection. They do not establish clinical performance, protection against reidentification or the latency of a remote deployment.")
 p("<b>Keywords</b>   Edge computing, mobile health, data minimization, chronic kidney disease, model explainability",10.4,14,8,"Body",muted)
 h("1   Introduction")
 p("A coordinator who needs to count missing measurements has little reason to receive every laboratory value. A statistical model may need those values, and its errors can change when they are removed. Treating both requests alike hides a practical choice about where data should be transformed.")
@@ -16,12 +18,13 @@ page("Background and questions","Two tasks, two definitions of utility")
 h("2   Related work")
 p("Patient and nephrologist evaluations of kidney apps address the usefulness of mobile interfaces [1]. The eKidneyCare trial examined medication discrepancies [2], while a hemodialysis pilot examined fluid logging [3]. These outcomes motivate attention to how records move between a device and a service. None provides a measurement of the cost of our proposed filtering step.")
 p("The Malakit study describes an ODK Collect implementation for field research [4]. We chose the same configurable Android client because it supports local forms and a documented submission interface. The app in our study replays the UCI export [5]. ODK did not collect the original observations.")
-p("Earlier work on health systems evaluates how workload placement affects availability and performance [6, 7]. In contrast to network models, our study measures a working implementation under two levels of concurrency. The controlled setting also limits the conclusions we can draw about network delay.")
-p("Misir et al. investigated feature reduction for kidney disease classification [8]. We extend the comparison to the data received by the cloud and retain incomplete rows. Missingness can carry information in health records [9], so releasing the pattern of missing fields still requires a privacy assessment.")
+p("Earlier work on health systems evaluates how workload placement affects availability and performance [6, 7]. Our study measures a working implementation under two levels of concurrency. The controlled setting also limits the conclusions we can draw about network delay.")
+p("Misir et al. used 158 complete kidney records to study feature reduction [8]. We retain incomplete rows and measure the data received by the cloud. Missingness can carry information in health records [9], so releasing the pattern of missing fields still requires a privacy assessment.")
+p("Mobile security research distinguishes authentication from storage and transport protection [12]. An existing health data platform applies encryption both at rest and in transit [13]. These distinctions motivated separate checks for the connector, containers and local files.")
 h("3   Problem statement and research questions")
-p("<b>RQ1. Exposure.</b> How many fields and request-body bytes reach the cloud when the edge sends flags for the completeness task or selected values for the prediction task?")
-p("<b>RQ2. Utility.</b> Does the cloud reproduce the missing-field list for every example? How do held-out classification scores and error types change with fewer predictors?")
-p("<b>RQ3. Cost.</b> What happens to response time, throughput, CPU time and resident memory when the request passes through an extra service?")
+p("<b>RQ1. Data minimization.</b> What can the edge withhold while preserving the missing-field result, and how does removing 18 predictors change which CKD labels the model misses?")
+p("<b>RQ2. Protection.</b> What limits disclosure in transit and in storage? Which components can still read or retain a full example?")
+p("<b>RQ3. Cost.</b> How does lower cloud exposure affect latency, throughput, CPU and memory? How do these costs vary with deployment on one or two local virtual machines?")
 table([["Task","Direct cloud","Via edge","Criterion"],["Completeness","24 fields","6 booleans","Exact missing keys"],["Classification","24 fields","6 values or nulls","Out-of-fold errors"]],[120,105,130,145],25,10,4)
 cap("Table 1. Success criteria. A value of zero is present. A null marks a missing source field.")
 end()
@@ -36,14 +39,14 @@ p("<b>Classification.</b> The full model receives all 24 predictors. We fixed ag
 h("4.2   Threat model and safeguards")
 p("We aim to limit unnecessary disclosure to the cloud and reject calls made with the wrong application role. The edge and cloud use separate containers, read-only filesystems, non-root users, restricted capabilities and loopback-only host ports. TLS protects the JSON connections. Per-route bearer tokens limit what each client can send. The edge lacks the credential to post a full record to the cloud.")
 p("The phone retains the public form locally. Its short connection to the connector uses HTTP through Android Debug Bridge (ADB) reverse forwarding. The connector and edge can inspect the raw example. A compromised host, a copied project URL, linkable missingness or misuse of a valid client credential remains outside the protection offered here.")
-call("The services do not persist submissions. The repository stores public source data, model parameters and experimental evidence. The cloud receives no class label or participant identifier.")
+call("The services process submissions in memory. The repository stores public source data, model parameters and experimental evidence. The cloud receives no class label or participant identifier.")
 end()
 
 page("Methods and reproducibility","5   Implementation and experimental setup")
 h("5.1   Cohort and preprocessing")
-p("The UCI Chronic Kidney Disease export [5] contains 250 positive and 150 negative labels. Only 158 rows contain every predictor. We retained all 400, trimmed whitespace and treated NaN as missing. Fixed binary encodings represent the nominal pairs. The graded urine fields are numeric codes. For classification only, we fitted column medians inside each training fold. Logistic regression also used training-fold standardization.")
+p("The UCI Chronic Kidney Disease export [5] contains 250 positive and 150 negative labels. Only 158 rows contain every predictor. We retained all 400, trimmed whitespace and treated NaN as missing. Fixed binary encodings represent the nominal pairs. The graded urine fields are numeric codes. To limit leakage [14], each training fold supplied its own column medians. Logistic regression also used training-fold standardization.")
 h("5.2   Model evaluation")
-p("A shuffled, stratified five-fold split with seed 42 assigned 320 training rows and 80 validation rows to each fold. We used the same splits for both feature sets and models. L2 logistic regression used C = 1. XGBoost [10] used 80 histogram trees, depth 3, learning rate 0.08 and an initial probability of 0.5. We fixed these settings before evaluation. Each fit reported CUDA device 0. No early stopping, external validation or threshold selection was performed.")
+p("A shuffled, stratified five-fold split with seed 42 assigned 320 training rows and 80 validation rows to each fold. We used the same splits for both feature sets and models. We kept logistic regression as a baseline [15] with L2 regularization and C = 1. XGBoost [10] used 80 histogram trees, depth 3, learning rate 0.08 and an initial probability of 0.5. We fixed these settings before evaluation. Each fit reported CUDA device 0. No early stopping, external validation or threshold selection was performed.")
 p("Each row contributed one held-out score per model. We pooled these scores for ROC AUC and applied a threshold of 0.5 for classification metrics. Tree SHAP contributions [11] were computed on held-out rows. Their sums with the bias term reproduced raw margins to within numerical tolerance.")
 h("5.3   Test environment")
 table([["Component","Observed configuration"],["Host","Windows x64 build 26200, Core i7-10750H, 12 logical CPUs"],["GPU","GeForce RTX 2060, 6 GiB, driver 581.29"],["Training","Python 3.12.11, XGBoost 3.0.5, scikit-learn 1.7.2"],["Runtime","Docker Engine 29.1.3, Compose 5.0.1 on Docker Desktop"],["Containers","Node 22.24.0, one CPU and 192 MiB limit per service"],["Clients","Node 22.14.0 and ODK Collect 2026.4.1 on Android API 36.1"]],[122,387],23,9.9,2)
@@ -61,7 +64,7 @@ p("The benchmark stopped on schema, score or counter disagreement. Negative test
 end()
 
 page("Measured results   /   Systems","6   Exposure and infrastructure cost")
-p("Across 12,800 measured calls, the completeness result matched every source check. Served inference scores matched the corresponding held-out model outputs. The latter measures serving fidelity, not agreement with the recorded class. Each payload total below covers one 400-request trial.")
+p("Across 12,800 measured calls, the completeness result matched every source check. Served inference scores matched the corresponding held-out model outputs. This comparison tests serving fidelity. Table 4 evaluates label agreement. Each payload total below covers one 400-request trial.")
 bars(["Full record","Six indicators","Full AI","Six AI inputs"],[116729,25504,116850,26000],lambda n:f"{n:,} B",116850,[blue,green,blue,green])
 cap("Figure 3. Bytes received at cloud ingress. The two full-record totals differ because the inference replay uses the 80 held-out rows. Headers and return traffic are excluded.")
 p("Replacing 24 fields with six flags saved 78.2% of cloud body bytes. Keeping six values saved 77.7%. Both edge paths removed 18 keys. For classification, the edge also received 116,850 bytes from the client. Counting both request hops gives 142,850 bytes, more than direct transmission.")
@@ -95,18 +98,58 @@ p("Hemoglobin (1.866), urine specific gravity (1.199) and serum creatinine (0.90
 call("Feature contributions describe the fitted models on this export. They do not establish biological causes, clinical thresholds or a recommended test panel.")
 end()
 
+page("Paired results   /   RQ1","6.3   Which labels changed?")
+p("Counting total errors hides two changes. With 24 predictors, XGBoost missed three CKD labels and raised three false alarms. With six predictors, it missed nine CKD labels and raised no false alarms. A net increase of three errors therefore includes six additional missed positives.")
+review=json.loads(Path("evidence/ml-review.json").read_text(encoding="utf-8"))
+rows=[["Model and recorded class","Both correct","New errors","Recovered","Both wrong"]]
+for model,name in [("logistic","Logistic"),("xgb","XGBoost")]:
+    for label,title in [("ckd","CKD"),("notckd","non-CKD")]:
+        pair=review["pairs"][model][label]
+        rows.append([f"{name}, {title}",pair["bothCorrect"],*[len(pair[key]) for key in ("newErrors","recovered","bothWrong")]])
+table(rows,[157,91,86,80,85],24,9.5)
+cap("Table 5. Each CKD row totals 250 labels. Each non-CKD row totals 150. New errors are full-model successes that became errors with six fields. Recovered rows changed in the other direction.")
+h("Following the same records")
+p("The reduced XGBoost model lost eight correct positive predictions and recovered two, public rows 1 and 244. Both versions missed row 168. The reduced logistic model missed all nine of the reduced XGBoost misses plus rows 182 and 248. Switching classifier alone left the nine shared misses unresolved.")
+p("All nine shared misses recorded no hypertension and no diabetes, compared with 63 of the 241 positive records correctly classified by reduced XGBoost. Six of nine combined albumin code 0 with specific gravity 1.020. Only one of 241 correctly identified positives had that combination. The other three misses lacked both urine fields.")
+p("The reduced model loses access to hemoglobin and serum creatinine. Missing values also make some records less distinguishable after imputation. These retrospective patterns cannot isolate the effect of any single input. A new cohort would be needed to test a revised field set.")
+h("Independent execution of the training code")
+p("A second run on an RTX 4060 Laptop GPU reproduced all 1,600 held-out scores with the same seed and pinned ML packages on Python 3.12.16. CPU training changed individual XGBoost scores by up to 0.0729 for the full model and 0.0498 for the reduced model. All decisions agreed at 0.50. Both runs checked SHAP additivity.")
+call("Reproduction on the same records checks the implementation. It gives no estimate of performance in a new patient population.")
+end()
+
+page("Protection and cost   /   RQ2 and RQ3","6.4   Service access and VM placement")
+h("What the service checks established")
+p("Each service accepted its assigned route credentials. The two credentials held by the edge for upstream calls failed on both full-input cloud routes. Both reduced routes rejected an extra label. A repeat connector test submitted all four forms. During an outage, both edge calls returned HTTP 502. The reduced route worked again after restart.")
+p("Both containers ran as a non-root user with read-only filesystems and read-only mounts. Neither application directory contained a CSV. Only the cloud held the fitted models. These checks cover the Compose deployment. They leave host and emulator disk encryption unverified. The bearer tokens have no built-in expiry and the local ADB hop uses HTTP.")
+h("Measuring the cost of splitting the services")
+p("A separate experiment ran on one host with Debian 12 guests, each with two virtual CPUs and 2 GiB of RAM. A client outside the guests replayed the same four routes at both loads. In the two-guest cases the edge and cloud occupied separate guests. We ran two passes in opposite order for each placement, giving eight runs and 102,400 timed requests.")
+with Path("evidence/local-vm-2026-12-18/comparison.csv").open(encoding="utf-8", newline="") as stream:
+    comparisons=list(csv.DictReader(stream))
+rows=[["Placement","CPU (core-s)","RAM (MiB)","Disk R / W (KiB)","NIC (MiB)","Req/s"]]
+for item in comparisons:
+    count,kind=item["case"].split("-")
+    label=count+(" VM, " if count=="1" else " VMs, ")+kind.capitalize()
+    busy,ram,read,write,net,rps=[float(item[k]) for k in ("busy_s","ram_mib","read_kib","write_kib","network_mib","timed_rps")]
+    rows.append([label,f"{busy:.2f}",f"{ram:.1f}",f"{read:.0f} / {write:.0f}",f"{net:.2f}",f"{rps:.0f}"])
+table(rows,[113,82,77,98,75,60],23,9.5)
+cap("Table 6. Means of two passes. Resource counters include warm-ups and sum active guests. NIC counts include both ends of cross-guest traffic. Throughput uses timed calls only. Disk values show reads and writes.")
+p("Native Node.js delivered 615 requests/s on one VM, ahead of Docker at 575. With two guests the order reversed, at 454 and 486 requests/s respectively. Splitting services increased memory and network activity in both modes. Two passes on a shared host give little evidence of a general runtime advantage.")
+call("Table 3 measures service processes. Table 6 includes the guest operating systems. Treat their CPU and memory figures separately.")
+end()
+
 page("Interpretation","7   Discussion and limitations")
-h("Where the privacy gain occurs")
+h("RQ1   Where the privacy gain occurs")
 p("The availability task admits a precise transformation. The cloud needs the identity of absent fields, so values add no utility to that computation. The classification task differs. The same number of keys can carry much more information when they contain ages, laboratory measurements and condition indicators. Field counts alone therefore understate the difference between the two routes.")
+h("RQ2   What remains exposed")
 p("The deployment reduces what reaches the cloud, while shifting trust to the connector and edge. Even a pattern of missing values can narrow the set of matching public rows. We measured disclosure by schema and bytes, without claiming anonymity, differential privacy or resistance to linkage attacks.")
-h("When would the extra hop be justified?")
+h("RQ3   When would the extra hop be justified?")
 p("A central edge filter is useful when a group manages many configurable clients and wants to enforce a consistent outgoing schema. If the client itself can reliably derive the flags, transmitting them directly could eliminate a service hop. That alternative deserves its own comparison before selecting a deployment architecture.")
-p("The edge consumed an additional process and more client time. Lower cloud CPU utilization on the edge path can reflect fewer requests completed per second. It does not by itself show a reduction in total computing work. Narrower payloads could help on a constrained link, but this study did not simulate one.")
+p("The edge required a second process and more client time. Lower cloud CPU utilization on the edge path can reflect fewer requests completed per second. It does not by itself show a reduction in total computing work. Narrower payloads could help on a constrained link, but this study did not simulate one.")
 h("Limits of generalization")
-p("Both containers shared a Docker Desktop host. We did not measure cellular energy, remote network delay, concurrent phone users or transport-layer bytes. Only four repeated rounds were run, with warm services. Process memory excludes other host and container overhead.")
+p("The main experiment shared one Docker Desktop host and the VM comparison used a local network. We did not measure cellular energy, remote network delay, concurrent phone users or transport-layer bytes. Each run used four rounds with warm services. Process memory excludes other host and container overhead.")
 p("The small, retrospective cohort has no external validation set, longitudinal outcomes or reliable basis for inferring future progression. Single-split-seed estimates can be optimistic. Replaying a row on Android gives no evidence of patient engagement or usability.")
 h("8   Conclusion and future work")
-p("The edge preserved the exact completeness answer and reduced the amount of information sent to the cloud. The same design for classification increased missed positive labels. Next steps are a phone-side control, independently hosted services, varied network conditions and an external licensed cohort before considering any extension beyond research.")
+p("The edge preserved the exact completeness answer and reduced the amount of information sent to the cloud. The classification filter increased missed positive labels. Route controls limited disclosure to the cloud, while the connector and edge still required trust. Next steps are a phone-side control, independently hosted services, varied network conditions and an external licensed cohort before considering any extension beyond research.")
 end()
 page("Sources and artifacts","References")
 refs=[
@@ -120,11 +163,16 @@ refs=[
 ("Misir, Mitra and Samanta (2017). A reduced set of features for chronic kidney disease prediction. Journal of Pathology Informatics.","10.4103/jpi.jpi_88_16"),
 ("Groenwold (2020). Informative missingness in electronic health record systems. Diagnostic and Prognostic Research.","10.1186/s41512-020-00077-0"),
 ("Chen and Guestrin (2016). XGBoost. A scalable tree boosting system. ACM SIGKDD.","10.1145/2939672.2939785"),
-("Lundberg and Lee (2017). A unified approach to interpreting model predictions. Advances in Neural Information Processing Systems 30.","NeurIPS proceedings")]
+("Lundberg and Lee (2017). A unified approach to interpreting model predictions. Advances in Neural Information Processing Systems 30.","NeurIPS proceedings"),
+("Aljedaani and Babar (2021). Challenges with developing secure mobile health applications. JMIR mHealth and uHealth.","10.2196/15654"),
+("Bahmani et al. (2021). A scalable, secure, and interoperable platform for deep data-driven health management. Nature Communications.","10.1038/s41467-021-26040-1"),
+("Kapoor and Narayanan (2023). Leakage and the reproducibility crisis in machine-learning-based science. Patterns.","10.1016/j.patter.2023.100804"),
+("Christodoulou et al. (2019). A systematic review shows no performance benefit of machine learning over logistic regression for clinical prediction models. Journal of Clinical Epidemiology.","10.1016/j.jclinepi.2019.02.004")]
 for i,(title,key) in enumerate(refs,1):
-    url="https://doi.org/"+key if i<11 else "https://proceedings.neurips.cc/paper_files/paper/2017/hash/8a20a8621978632d76c43dfd28b67767-Abstract.html"
-    p(f'<b>[{i}]</b> {title} <link href="{url}" color="{green}"><u>{key}</u></link>',10,13.6,8)
-h("Reproduction materials")
+    url="https://doi.org/"+key if i!=11 else "https://proceedings.neurips.cc/paper_files/paper/2017/hash/8a20a8621978632d76c43dfd28b67767-Abstract.html"
+    p(f'<b>[{i}]</b> {title} <link href="{url}" color="{green}"><u>{key}</u></link>',10,13.4,6)
+h("Reproduction materials and team roles")
+p("G4 assignments covered deployment and evaluation (Aymane Boughaleb), training and error analysis (Hamza Barchan), Android and cloud integration (Soulaymane Essate), and edge access controls (Abdelalime Lahbib).",10,14,7)
 p(f'The <link href="{repo}" color="{green}"><u>project repository</u></link> contains the source export, training code, container configuration, validation scores and timings. See the accompanying technical guide for the commands. The trial explorer opens offline.')
 cap("The public data are used under CC BY 4.0. Derived records have trimmed fields, normalized missing values and no label during transmission. Attribution and the original checksum are in data/README.md.")
 end()

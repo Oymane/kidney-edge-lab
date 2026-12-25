@@ -1,3 +1,4 @@
+import { timingSafeEqual } from 'node:crypto';
 import { createServer } from 'node:https';
 import { readFileSync } from 'node:fs';
 import { readBody, post } from '../src/http.mjs';
@@ -21,7 +22,9 @@ createServer({ cert: file('cert.pem'), key: file('key.pem'), minVersion: 'TLSv1.
     }
     if (path === '/health' && req.method === 'GET') return send(200, { role });
     if (!Object.hasOwn(tokens, path)) return send(404);
-    if (req.headers.authorization !== 'Bearer ' + tokens[path]) return send(401);
+    const presented = Buffer.from(req.headers.authorization ?? '');
+    const expected = Buffer.from('Bearer ' + tokens[path]);
+    if (presented.length !== expected.length || !timingSafeEqual(presented, expected)) return send(401);
     if (path === '/metrics' && req.method === 'GET') {
       const { user, system } = process.cpuUsage();
       const rss = process.memoryUsage.rss();

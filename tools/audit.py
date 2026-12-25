@@ -3,6 +3,7 @@ import csv
 import json
 import math
 import statistics as st
+import sys
 from pathlib import Path
 
 def load(path):
@@ -13,6 +14,13 @@ def close(a, b):
     assert math.isclose(a, b, rel_tol=1e-10, abs_tol=1e-10), (a, b)
 
 def audit():
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from ml.review import review
+    saved = json.loads(Path("evidence/ml-review.json").read_text(encoding="utf-8"))
+    saved.pop("refits")  # Hardware-specific. Verify by running train.py and review.py --repeat.
+    if review() != saved:
+        raise ValueError("Paired error review disagrees with the held-out scores")
+    print("Verified row-level error transitions and missingness counts.")
     data = load("data/uci-ckd.csv")
     labels = [int(r.pop("class").strip() == "ckd") for r in data]
     data = [{k: None if v.strip()=="NaN" else v.strip() for k,v in row.items()} for row in data]
@@ -70,4 +78,6 @@ def audit():
             costs=[st.median(s["services"][role][k] for s in t) for role in t[0]["services"] for k in ["cpuPct","endRssMiB"]]
             print(c,mode,t[0]["bytes"],[round(x,3) for x in avg+costs])
 if __name__ == "__main__":
+    if not __debug__:
+        raise RuntimeError("Auditing requires assertions. Run without -O.")
     audit()

@@ -32,9 +32,9 @@ test('edge retains only availability, including measured zeros', () => {
   assert.throws(() => analyze({ ...flags, sc: '1.2' }));
 });
 
-test('both XForms are well formed and omit the target', () => {
-  const docs = makeForms(records, 'http://localhost');
-  assert.equal(docs.size, 3);
+test('all four XForms are well formed and omit the target', () => {
+  const docs = makeForms(records, 'http://localhost', true);
+  assert.equal(docs.size, 5);
   for (const xml of docs.values()) {
     new SaxesParser().write(xml).close();
     assert.doesNotMatch(xml, /<class>|>ckd<|>notckd</);
