@@ -13,7 +13,7 @@ def load(path):
 def close(a, b):
     assert math.isclose(a, b, rel_tol=1e-10, abs_tol=1e-10), (a, b)
 
-def audit():
+def audit(run_dir=Path("evidence/docker")):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from ml.review import review
     saved = json.loads(Path("evidence/ml-review.json").read_text(encoding="utf-8"))
@@ -25,7 +25,7 @@ def audit():
     labels = [int(r.pop("class").strip() == "ckd") for r in data]
     data = [{k: None if v.strip()=="NaN" else v.strip() for k,v in row.items()} for row in data]
     oof = load("evidence/oof.csv")
-    summary = json.loads(Path("evidence/docker/summary.json").read_text())
+    summary = json.loads((run_dir / "summary.json").read_text())
     models = json.loads(Path("evidence/training.json").read_text())["models"]
     assert len(oof) == len(data) == 400
     assert labels == [int(r["class_index"]) for r in oof]
@@ -46,7 +46,7 @@ def audit():
                        sensitivity=tp/len(positive), specificity=tn/len(negative),
                        f1=2*tp/(2*tp+fp+fn),tp=tp,tn=tn,fp=fp,fn=fn).items():
                 close(metrics[k], v)
-    rows = load("evidence/docker/requests.csv")
+    rows = load(run_dir / "requests.csv")
     assert len(rows) == 400*len(summary["trials"]) == 3200*summary["rounds"]
     for trial in summary["trials"]:
         mode, round_no = trial["mode"], trial["round"]
@@ -80,4 +80,7 @@ def audit():
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Auditing requires assertions. Run without -O.")
-    audit()
+    import argparse
+    parser = argparse.ArgumentParser(description="Audit a saved benchmark and the published model scores.")
+    parser.add_argument("run_dir", type=Path, nargs="?", default=Path("evidence/docker"))
+    audit(parser.parse_args().run_dir)

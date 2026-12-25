@@ -34,7 +34,9 @@ The [research paper](submission/Research-paper.pdf) uses the standard LaTeX arti
 
 From the repository root, use `python tools/pdf_layout.py --zip` with pdfLaTeX and BibTeX installed. This builds all three PDFs in `submission/` and a self-contained Overleaf archive in `results/Kidney-Edge-Lab-LaTeX.zip`. For editing and standalone compilation, see the [LaTeX instructions](submission/latex/README.md).
 
-## Local VM comparison
+## Azure and local VM comparison
+
+The [Azure experiment](evidence/azure-2026-12-25/report.md) measured 12,800 requests on two VMs in Switzerland North. The client shared the edge VM. Download the [offline Azure demonstration](evidence/azure-2026-12-25/Azure-demo.html), compare [local and Azure measurements](evidence/azure-2026-12-25/two-vm-comparison.csv), or follow the [deployment guide](deploy/azure/README.md) to reproduce the run.
 
 The [one- and two-VM experiment](evidence/local-vm-2026-12-18/README.md) compares native Node.js and Docker on Debian guests. It measures CPU time, RAM, disk I/O and network traffic across 102,400 timed requests. The [reproduction guide](deploy/vm/README.md) explains the local KVM setup. These runs are separate from the Docker Desktop results above.
 

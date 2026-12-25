@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kidney Edge Lab · Azure experiment</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f6;color:#142e48;font:16px/1.42 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1150px;margin:24px auto;background:white;padding:30px 4%;border-top:6px solid #1263a2}
+header,.line{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header,b,summary{color:#126196}header{font-weight:650;font-size:14px}header span{border:1px solid #8ea6ba;border-radius:18px;padding:4px 12px;color:#36566b}
+h1{font-size:clamp(27px,3.2vw,38px);line-height:1.13;letter-spacing:-1px;margin:18px 0 8px}p{margin:6px 0 14px;color:#425c6e}
+h2{font-size:20px;margin:0 0 12px}section{margin-top:22px}small,footer{color:#4b6476;font-size:14px}
+.timeline{display:grid;grid-template-columns:repeat(5,1fr);margin:12px 0 8px}
+.timeline div{border-top:3px solid #137a77;padding:12px 6px 0 0;position:relative}
+.timeline div:before{content:"";position:absolute;top:-7px;left:0;background:#137a77;border-radius:50%;width:11px;height:11px}
+.timeline time{display:block;color:#087568;font-weight:700}
+.timeline small{display:block}summary{cursor:pointer;font-weight:600;padding:6px 0}details{border-top:1px solid #d6e1ea;margin:10px 0 0}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}th,td{padding:9px 14px;border-bottom:1px solid #dce5eb}th{font-size:14px;background:#edf4f8;color:#284e68}
+td strong{color:#087568}.events{font-size:13px}code{font-size:.93em}
+.route{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center;padding:6px 0}
+.bar{background:#245981;color:white;border-radius:3px;padding:5px 10px;font-weight:600;white-space:nowrap}
+.bar.filtered{background:#087568;width:21.85%}
+aside{background:#edf7f5;border-left:4px solid #087568;padding:12px 16px;margin:16px 0;font-size:17px}footer{margin-top:14px}
+@media(max-width:740px){main{margin:0}.timeline{grid-template-columns:1fr;gap:10px}.timeline div{padding:4px 0 0 15px;border-top:0;border-left:2px solid teal}.timeline div:before{left:-6px;top:8px}.route{grid-template-columns:1fr}.bar.filtered{min-width:103px}}
+@media print{@page{size:A4 landscape;margin:10mm}main{padding:8px;margin:0}body{font-size:14px;background:white}details{display:none}*{print-color-adjust:exact}section{margin-top:12px}h1{font-size:27px}}
+</style>
+<main>
+<header>KIDNEY EDGE LAB &nbsp; / &nbsp; SWITZERLAND NORTH &nbsp; / &nbsp; 25 DEC 2026<span>Recorded run · VMs deleted</span></header>
+<h1>How much of a kidney record reached the cloud?</h1>
+<p>Two Azure Ubuntu VMs ran Docker services over a private network. The client on the edge VM sent 24 fields directly to the cloud or passed them through a filter that forwarded six flags or six values over HTTPS.</p>
+<section>
+<div class="line"><h2>1 &nbsp; Azure recorded both VMs</h2><small>Resource group &nbsp; <code>kidney-short04</code> &nbsp; · &nbsp; UTC</small></div>
+<div class="timeline">
+<div><time>11:16:44</time>Network created<small>lab-net</small></div>
+<div><time>11:18:10</time>Edge VM created<small>edge</small></div>
+<div><time>11:19:41</time>Cloud VM created<small>cloud</small></div>
+<div><time>11:23:10</time>Run Command succeeded<small>edge</small></div>
+<div><time>11:27:45</time>Group deleted<small>Cleanup complete</small></div>
+</div>
+<details><summary>Inspect 13 successful Azure Activity Log events and event IDs</summary>
+<p>Selected management events from the student subscription. The log records infrastructure operations. Application results come from the separate request log below.</p>
+<div class="scroll"><table class="events"><thead><tr><th>UTC</th><th>Resource</th><th>Operation</th><th>Status</th><th>Event ID</th></tr></thead><tbody>
+<tr><td>11:16:24</td><td>kidney-short04</td><td>Microsoft.Resources/subscriptions/resourcegroups/write</td><td>Succeeded</td><td>56425995-0fe2-400e-a759-bdc1c2475a5b</td></tr>
+<tr><td>11:16:44</td><td>lab-net</td><td>Microsoft.Network/virtualNetworks/write</td><td>Succeeded</td><td>68900814-bcf7-483d-b426-1b635e69c768</td></tr>
+<tr><td>11:18:10</td><td>edge</td><td>Microsoft.Compute/virtualMachines/write</td><td>Succeeded</td><td>4c22c902-1c07-4d02-a309-c54a60c22725</td></tr>
+<tr><td>11:18:16</td><td>shutdown-computevm-edge</td><td>Microsoft.DevTestLab/schedules/write</td><td>Succeeded</td><td>ca1fb1fb-c17f-41ab-b032-343ce9a071cd</td></tr>
+<tr><td>11:18:32</td><td>edge</td><td>Microsoft.Compute/virtualMachines/runCommand/action</td><td>Succeeded</td><td>7b83bc99-be89-42ad-bdba-0da8af143f89</td></tr>
+<tr><td>11:19:41</td><td>cloud</td><td>Microsoft.Compute/virtualMachines/write</td><td>Succeeded</td><td>d8f1fa3b-d6f1-44c3-99fe-0737036f4ef1</td></tr>
+<tr><td>11:20:15</td><td>shutdown-computevm-cloud</td><td>Microsoft.DevTestLab/schedules/write</td><td>Succeeded</td><td>5adaeefb-91ec-4d57-b935-56038c82a40f</td></tr>
+<tr><td>11:21:29</td><td>cloud</td><td>Microsoft.Compute/virtualMachines/runCommand/action</td><td>Succeeded</td><td>542d49a6-36f7-4fbb-bb54-c4bc102e419a</td></tr>
+<tr><td>11:23:10</td><td>edge</td><td>Microsoft.Compute/virtualMachines/runCommand/action</td><td>Succeeded</td><td>10d05340-25ba-4826-b539-96c11f11b7fc</td></tr>
+<tr><td>11:24:25</td><td>edge</td><td>Microsoft.Compute/virtualMachines/delete</td><td>Succeeded</td><td>8f2ed667-bc35-4d03-a63e-cb16c467ce64</td></tr>
+<tr><td>11:24:27</td><td>cloud</td><td>Microsoft.Compute/virtualMachines/delete</td><td>Succeeded</td><td>ae663054-d50c-44c7-8373-a0b2b121c1f2</td></tr>
+<tr><td>11:26:15</td><td>lab-net</td><td>Microsoft.Network/virtualNetworks/delete</td><td>Succeeded</td><td>c31b1171-6702-439b-98c0-ffa6a0fea75c</td></tr>
+<tr><td>11:27:45</td><td>kidney-short04</td><td>Microsoft.Resources/subscriptions/resourcegroups/delete</td><td>Succeeded</td><td>44a59d82-cad8-412c-b483-62d985e67acd</td></tr>
+</tbody></table></div></details>
+</section>
+<section>
+<div class="line"><h2>2 &nbsp; The cloud received less data</h2><small>12,800 timed requests &nbsp; · &nbsp; 32 trials × 400 calls</small></div>
+<small>Missing measurements · JSON request bodies received by the cloud in one 400-call trial</small>
+<div class="route"><span>Direct · 24 fields</span><div class="bar">116,729 B</div></div>
+<div class="route"><span>Edge · 6 flags</span><div><div class="bar filtered">25,504 B</div></div></div>
+<div class="scroll"><table><thead><tr><th>Task</th><th>Direct</th><th>Filtered</th><th>Reduction</th><th>Median latency · direct → filtered</th></tr></thead>
+<tbody><tr><td>Missing measurements</td><td>116,729 B</td><td>25,504 B</td><td><strong>78.2%</strong></td><td>0.67 → 1.40 ms</td></tr>
+<tr><td>CKD classification</td><td>116,850 B</td><td>26,000 B</td><td><strong>77.7%</strong></td><td>0.68 → 1.42 ms</td></tr></tbody></table></div>
+<aside>The filter reduced the cloud payload by about 78%. The extra processing added about 0.73 ms per request with one request in flight.</aside>
+<details><summary>Inspect the benchmark checks and individual trials</summary>
+<p>At 11:22:48 UTC the benchmark started on the edge VM. Four rounds covered two tasks, two routes and two concurrency levels. Each trial excluded 32 warm-ups. Both routes passed the result checks, including 80 reference scores per model within 0.00001. The independent audit recomputed payloads and latency statistics from the saved rows.</p>
+<div class="scroll"><table class="events"><thead><tr><th>Round</th><th>Concurrent</th><th>Route</th><th>Calls</th><th>Cloud bytes</th><th>p50 ms</th><th>p95 ms</th><th>Calls/s</th></tr></thead><tbody>
+<tr><td>1</td><td>1</td><td>direct</td><td>400</td><td>116729</td><td>1.146</td><td>2.166</td><td>740.67</td></tr>
+<tr><td>1</td><td>1</td><td>edge</td><td>400</td><td>25504</td><td>2.076</td><td>4.582</td><td>383.57</td></tr>
+<tr><td>1</td><td>1</td><td>aiDirect</td><td>400</td><td>116850</td><td>0.966</td><td>2.197</td><td>813.54</td></tr>
+<tr><td>1</td><td>1</td><td>aiEdge</td><td>400</td><td>26000</td><td>1.881</td><td>4.857</td><td>411.02</td></tr>
+<tr><td>1</td><td>8</td><td>direct</td><td>400</td><td>116729</td><td>4.566</td><td>12.519</td><td>1378.70</td></tr>
+<tr><td>1</td><td>8</td><td>edge</td><td>400</td><td>25504</td><td>10.244</td><td>27.077</td><td>600.67</td></tr>
+<tr><td>1</td><td>8</td><td>aiDirect</td><td>400</td><td>116850</td><td>4.313</td><td>15.279</td><td>1209.48</td></tr>
+<tr><td>1</td><td>8</td><td>aiEdge</td><td>400</td><td>26000</td><td>9.971</td><td>26.970</td><td>613.05</td></tr>
+<tr><td>2</td><td>8</td><td>edge</td><td>400</td><td>25504</td><td>8.657</td><td>25.356</td><td>698.28</td></tr>
+<tr><td>2</td><td>8</td><td>aiDirect</td><td>400</td><td>116850</td><td>2.457</td><td>4.439</td><td>2660.56</td></tr>
+<tr><td>2</td><td>8</td><td>aiEdge</td><td>400</td><td>26000</td><td>7.866</td><td>21.970</td><td>788.40</td></tr>
+<tr><td>2</td><td>8</td><td>direct</td><td>400</td><td>116729</td><td>2.458</td><td>6.095</td><td>2440.95</td></tr>
+<tr><td>2</td><td>1</td><td>edge</td><td>400</td><td>25504</td><td>1.465</td><td>4.186</td><td>505.99</td></tr>
+<tr><td>2</td><td>1</td><td>aiDirect</td><td>400</td><td>116850</td><td>0.654</td><td>0.968</td><td>1303.02</td></tr>
+<tr><td>2</td><td>1</td><td>aiEdge</td><td>400</td><td>26000</td><td>1.398</td><td>3.114</td><td>585.89</td></tr>
+<tr><td>2</td><td>1</td><td>direct</td><td>400</td><td>116729</td><td>0.666</td><td>1.611</td><td>1234.53</td></tr>
+<tr><td>3</td><td>1</td><td>aiDirect</td><td>400</td><td>116850</td><td>0.687</td><td>1.712</td><td>1165.30</td></tr>
+<tr><td>3</td><td>1</td><td>aiEdge</td><td>400</td><td>26000</td><td>1.443</td><td>3.294</td><td>534.65</td></tr>
+<tr><td>3</td><td>1</td><td>direct</td><td>400</td><td>116729</td><td>0.672</td><td>1.583</td><td>1148.66</td></tr>
+<tr><td>3</td><td>1</td><td>edge</td><td>400</td><td>25504</td><td>1.328</td><td>2.879</td><td>627.34</td></tr>
+<tr><td>3</td><td>8</td><td>aiDirect</td><td>400</td><td>116850</td><td>2.170</td><td>8.035</td><td>2545.52</td></tr>
+<tr><td>3</td><td>8</td><td>aiEdge</td><td>400</td><td>26000</td><td>6.607</td><td>22.366</td><td>856.42</td></tr>
+<tr><td>3</td><td>8</td><td>direct</td><td>400</td><td>116729</td><td>2.781</td><td>8.360</td><td>2425.63</td></tr>
+<tr><td>3</td><td>8</td><td>edge</td><td>400</td><td>25504</td><td>6.186</td><td>14.057</td><td>1069.74</td></tr>
+<tr><td>4</td><td>8</td><td>aiEdge</td><td>400</td><td>26000</td><td>6.139</td><td>17.349</td><td>949.05</td></tr>
+<tr><td>4</td><td>8</td><td>direct</td><td>400</td><td>116729</td><td>2.165</td><td>5.115</td><td>2901.89</td></tr>
+<tr><td>4</td><td>8</td><td>edge</td><td>400</td><td>25504</td><td>5.958</td><td>10.876</td><td>1212.80</td></tr>
+<tr><td>4</td><td>8</td><td>aiDirect</td><td>400</td><td>116850</td><td>2.174</td><td>4.548</td><td>2830.93</td></tr>
+<tr><td>4</td><td>1</td><td>aiEdge</td><td>400</td><td>26000</td><td>1.327</td><td>3.277</td><td>597.15</td></tr>
+<tr><td>4</td><td>1</td><td>direct</td><td>400</td><td>116729</td><td>0.678</td><td>1.703</td><td>1097.92</td></tr>
+<tr><td>4</td><td>1</td><td>edge</td><td>400</td><td>25504</td><td>1.267</td><td>2.329</td><td>673.44</td></tr>
+<tr><td>4</td><td>1</td><td>aiDirect</td><td>400</td><td>116850</td><td>0.675</td><td>1.173</td><td>1259.29</td></tr>
+</tbody></table></div>
+</details></section>
+<footer>Source files &nbsp; · &nbsp; activity.csv, requests.csv and summary.json &nbsp; · &nbsp; Two Standard_B2ats_v2 VMs<br>Latency is the median of four trial medians at concurrency one. The edge still received the full example. Measurements exclude mobile upload, internet latency and HTTP/TLS overhead in byte counts.</footer>
+</main></html>
