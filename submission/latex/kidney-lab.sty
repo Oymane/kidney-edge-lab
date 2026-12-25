@@ -1,0 +1,35 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{kidney-lab}[2026/12/25 G4 academic reports]
+% Retain the article class's typefaces, headings, numbering and page style.
+\RequirePackage[margin=25mm]{geometry}
+\RequirePackage{amsmath,booktabs,tabularx,graphicx,microtype}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta}
+\RequirePackage[unicode,hidelinks,bookmarksnumbered]{hyperref}
+\hypersetup{pdfauthor={Aymane Boughaleb, Hamza Barchan, Soulaymane Essate, Abdelalime Lahbib},
+ pdfsubject={Kidney Edge Lab, Group 4, Virtualization and Cloud Infrastructure}}
+\graphicspath{{figures/}}
+\newcommand{\team}{Aymane Boughaleb \quad Hamza Barchan\\Soulaymane Essate \quad Abdelalime Lahbib}
+\newcommand{\course}{Group 4, Virtualization and Cloud Infrastructure}
+\newcommand{\repo}{https://github.com/Oymane/kidney-edge-lab}
+\newcommand{\source}[2]{\href{\repo/blob/main/#1}{#2}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\ackdata}{L. Rubini, P. Soundarapandian and P. Eswaran (2015).
+ \href{https://doi.org/10.24432/C5G020}{Chronic Kidney Disease}, UCI Machine Learning Repository,
+ \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}. We trimmed whitespace,
+ normalized missing values, separated labels and derived the comparison subsets.}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\thd}[1]{\textbf{#1}}
+\newenvironment{data}{\par\begingroup\small\setlength{\parindent}{0pt}%
+ \renewcommand{\arraystretch}{1.24}\setlength{\tabcolsep}{4pt}\ignorespaces}{\par\endgroup}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\abovecaptionskip}{6pt}
+\setlength{\belowcaptionskip}{5pt}
+\renewcommand{\topfraction}{.88}
+\renewcommand{\bottomfraction}{.75}
+\renewcommand{\textfraction}{.10}
+\renewcommand{\floatpagefraction}{.7}
+\clubpenalty=10000
+\widowpenalty=10000
+\raggedbottom

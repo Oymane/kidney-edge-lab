@@ -1,0 +1,271 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{kidney-lab}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\hypersetup{pdftitle={Kidney Edge Lab: Research Questions and Progress}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Kidney Edge Lab}\\[4pt]
+{\large Research Questions and Progress Report}\\[8pt]
+\team\\[5pt]
+\course\quad December 2026
+\end{center}
+\section{Data minimization (RQ1)}
+\textit{How can an edge service limit unnecessary disclosure while preserving the information needed for each task?}\par
+A research coordinator can check whether laboratory results are missing without seeing the values. A classifier may lose information when we remove the same fields. We tested both tasks using 400 public chronic kidney disease (CKD) records and two Docker services.
+
+The Android client, \href{https://docs.getodk.org/collect-intro/}{ODK Collect}, replays the same example through both routes. \href{https://doi.org/10.2196/29856}{Lambert et al.} describe its use for offline research forms. Our examples came from \href{https://doi.org/10.24432/C5G020}{UCI}. We kept the class label offline.
+\begin{figure}[!ht]
+\centering\input{routes}
+\caption{The connector verifies the public example. The two paths lead to the same cloud service. Only the filtered path passes through the edge.}
+\end{figure}
+
+\subsection{What reached the cloud}
+\begin{data}
+\begin{tabularx}{\linewidth}{@{}P{28mm}LL@{}}
+\toprule
+\textbf{Task} & \textbf{What the edge sent} & \textbf{Result}\\
+\midrule
+Missing tests & Six flags for specific gravity, albumin, urea, creatinine, sodium and potassium. &
+Both routes reported exactly the same missing tests on all 400 records.\\
+\midrule
+CKD label & Age, blood pressure, hypertension, diabetes, urine albumin and specific gravity. &
+The cloud received 18 fewer fields. XGBoost missed nine positive labels, up from three.\\
+\bottomrule
+\end{tabularx}
+\end{data}
+\par{\textbf{Public record 1.} Both routes identified sodium and potassium as missing. The cloud received 65 bytes through the edge and 291 bytes directly.}
+
+\clearpage
+\section{Transmission and storage safeguards (RQ2)}
+The services use HTTPS and route-specific credentials. The Android emulator connects to a local receiver over HTTP. Both the receiver and the edge can read all 24 fields. The scope of each safeguard matters when interpreting the results.
+
+\subsection{Protections along the data path}
+\begin{data}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabularx}{\linewidth}{@{}P{31mm}LL@{}}
+\toprule
+\textbf{Location} & \textbf{Protection we checked} & \textbf{Remaining exposure}\\
+\midrule
+Android to connector & Android Debug Bridge (ADB) forwards the local port. The connector accepts only unchanged public examples. &
+Local HTTP allows the connector to read the example. Its private project URL grants access to the forms.\\
+\midrule
+Connector to services & TLS 1.2 or later protects the JSON traffic. The edge has cloud credentials for two reduced routes. &
+The edge reads the full record before filtering. A valid token remains usable until replaced.\\
+\midrule
+Service storage & Containers run as a non-root user. The root filesystems and credential mounts are read-only. The services process records in memory. &
+Read-only mounts restrict writes. Anyone able to read the files can still see their contents.\\
+\midrule
+Host and emulator & The dataset stays outside the service images. Git excludes runtime credentials. &
+The host holds data, keys and results. Collect can retain forms. We did not verify disk encryption or automatic deletion.\\
+\bottomrule
+\end{tabularx}
+\end{data}
+\subsection{What the tests established}
+The \source{evidence/service-review.txt}{service checks} rejected invalid credentials, extra fields, incorrect types and class labels. During a cloud outage both edge calls returned HTTP 502. The edge never retried with the complete record.
+
+\subsection{What the research adds}
+\href{https://doi.org/10.2196/15654}{Aljedaani and Babar} distinguish authentication from encryption.
+\href{https://doi.org/10.1038/s41467-021-26040-1}{Bahmani et al.} describe encryption in transit and at rest.
+Our service tests leave the second question open on the host and emulator.
+
+\href{https://doi.org/10.1186/s41512-020-00077-0}{Groenwold} shows why missingness can carry information. Six flags still disclose which tests appear in a record. The experiment measures reduced disclosure without establishing anonymity.
+
+\clearpage
+\section{Privacy, latency and resource use (RQ3)}
+We compared the routes on one Docker Desktop host. As in the work of \href{https://doi.org/10.1186/s13677-018-0118-3}{Santos et al.}, service placement is part of the question. Filtering reduced what the cloud saw and increased response time.
+
+\subsection{Cloud exposure and serial latency}
+\begin{data}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{\textbf{Cloud bytes}} & & \multicolumn{2}{c}{\textbf{Median time (ms)}}\\
+\cmidrule(lr){2-3}\cmidrule(lr){5-6}
+\textbf{Task} & Direct & Filtered & \textbf{Reduction} & Direct & Filtered\\
+\midrule
+Missing tests & 116,729 & 25,504 & 78.2\% & 1.32 & 2.53\\
+Classification & 116,850 & 26,000 & 77.7\% & 1.27 & 2.50\\
+\bottomrule
+\end{tabular*}
+\end{data}
+\par{\small Each total covers 400 requests. Times summarize four rounds with one request in flight. The timer excludes form entry and the Android upload.}
+For classification, the client still sent 116,850 bytes to the edge. Adding the two JSON request bodies gives 142,850 bytes across both hops.
+
+\subsection{Classification at eight concurrent requests}
+\begin{data}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+\textbf{Route and service} & \textbf{CPU as share of one core} & \textbf{Memory at trial end}\\
+\midrule
+Direct, cloud & 71.0\% & 71.4 MiB\\
+Filtered, cloud & 24.9\% & 71.5 MiB\\
+Filtered, edge & 100.1\% & 84.4 MiB\\
+\bottomrule
+\end{tabular*}
+\end{data}
+The edge consumed roughly a full core. The 95th percentile response time rose from 5.81 to 24.56 ms. Each service had a one-core quota and a 192 MiB memory limit.
+
+\subsection{Classification across the 400 public records}
+\begin{data}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+\textbf{Classifier} & \textbf{Inputs} & \textbf{Accuracy} & \textbf{Sensitivity} & \textbf{Misses} & \textbf{False alarms}\\
+\midrule
+Logistic regression & 24 & 99.75\% & 99.6\% & 1 & 0\\
+Logistic regression & 6 & 97.25\% & 95.6\% & 11 & 0\\
+XGBoost & 24 & 98.50\% & 98.8\% & 3 & 3\\
+XGBoost & 6 & 97.75\% & 96.4\% & 9 & 0\\
+\bottomrule
+\end{tabular*}
+\end{data}
+Sensitivity measures the share of 250 positive labels identified. The full logistic model matched 399 of 400 labels. Page~\pageref{ml} follows the errors across input sets.
+
+\clearpage
+\section{Cross-validation and feature reduction}
+\href{https://doi.org/10.4103/jpi.jpi_88_16}{Misir et al.} used 158 complete records to study fewer predictors. We kept all 400 records, including 242 with gaps. We selected the six inputs before training and used the same test groups for both classifiers and both input sets.
+
+\subsection{Five folds, one held-out prediction per configuration}
+\begin{figure}[!ht]
+\centering\input{folds}
+\caption{Each column represents 80 records, including 50 CKD and 30 non-CKD labels. Each row is a separate fit. A record contributes to testing once per configuration.}
+\end{figure}
+\begin{data}
+\begin{tabularx}{\linewidth}{@{}LL@{}}
+\toprule
+\textbf{320 training rows per fold} & \textbf{80 held-out rows per fold}\\
+\midrule
+Learn the median of each predictor and fit the logistic scaling parameters. Train both classifiers. &
+Apply the training transformations and compute the scores. Compare them with the withheld labels.\\
+\bottomrule
+\end{tabularx}
+\end{data}
+
+\subsection{How we kept the comparison fair}
+\textbf{Leakage.} Following \href{https://doi.org/10.1016/j.patter.2023.100804}{Kapoor and Narayanan}, we estimated all replacement medians and scaling parameters from training rows alone. A fixed seed of 42 made the split reproducible.
+
+\textbf{Baseline.} We retained logistic regression to check whether a more complex classifier helped, following the comparison in \href{https://doi.org/10.1016/j.jclinepi.2019.02.004}{Christodoulou et al.} The original \href{https://doi.org/10.1145/2939672.2939785}{XGBoost} training used 80 trees on an RTX 2060. Both methods used a threshold of 0.50.
+
+\textbf{Explanation.} We computed \href{https://proceedings.neurips.cc/paper_files/paper/2017/hash/8a20a8621978632d76c43dfd28b67767-Abstract.html}{SHAP} contributions on held-out records. Hemoglobin contributed most on average with 24 inputs. Specific gravity led with six. These rankings describe the fitted models.
+
+\par{\textbf{Total evaluation.} Two classifiers, two input sets and 400 records produced 1,600 held-out scores. The repeated HTTP requests measured system load separately.}
+
+\clearpage
+\section{Team responsibilities and verification}
+The \href{\repo}{project repository} links each assignment to code and saved evidence. The following pages distinguish the earlier Android run from the later training, access and deployment checks.
+
+\begin{data}
+\renewcommand{\arraystretch}{1.48}
+\begin{tabularx}{\linewidth}{@{}P{38mm}LP{44mm}@{}}
+\toprule
+\textbf{Team member} & \textbf{Completed work} & \textbf{Review evidence}\\
+\midrule
+\textbf{Aymane Boughaleb}\newline Docker and evaluation &
+Two Docker services handled 12,800 timed calls. Logs cover bytes, latency, CPU and RAM. &
+The main table and eight VM runs were checked. See page~\pageref{access}.\\
+\midrule
+\textbf{Hamza Barchan}\newline Data and training &
+Five-fold testing covered all 400 records, both classifiers and SHAP rankings. &
+GPU and CPU repeats and paired errors appear on page~\pageref{ml}.\\
+\midrule
+\textbf{Soulaymane Essate}\newline Android and cloud &
+All four forms submitted successfully. The cloud reproduced 160 held-out scores within $10^{-7}$. &
+The Android receipts appear on page~\pageref{android}.\\
+\midrule
+\textbf{Abdelalime Lahbib}\newline Edge and access &
+Checks covered route credentials, unexpected fields, container settings and upstream failure. &
+See page~\pageref{access} for storage and recovery results.\\
+\bottomrule
+\end{tabularx}
+\end{data}
+
+\subsection{How to verify this version}
+\textbf{Paper and guide.} The \source{submission/Research-paper.pdf}{research paper} answers the questions on exposure, safeguards and resource costs. The \source{submission/Technical-guide.pdf}{technical guide} explains how to start the lab and repeat the checks.
+
+\textbf{Reproduction.} The review started from revision \texttt{69efe72} with the accompanying changes. The public data, original scores and benchmark logs stayed unchanged. The additional schema checks came after the timed runs.
+
+\textbf{Before submission.} Confirm each contribution and record the final commit alongside the matching reports, demonstration and guide.
+
+\subsection{Limits of the evidence}
+Each timed classification trial repeated the first fold's 80 held-out records five times. For accuracy, each configuration contributed one prediction per row. The virtual machines shared a host. The models have no external clinical validation.
+
+\par{\small \ackdata}
+
+\clearpage
+\section{Android and cloud review}
+\textit{Soulaymane Essate}\par
+\label{android}
+We followed the guide on an Android 36.1 emulator with ODK Collect v2026.4.1. The four submissions matched the \source{evidence/android-2026-12-18/mobile.txt}{saved receipts}. We used public row 1 to check missing measurements and row 2 to compare the deployed models.
+
+\begin{data}
+\begin{tabularx}{\linewidth}{@{}P{30mm}LL@{}}
+\toprule
+\textbf{Example} & \textbf{Direct cloud} & \textbf{Via the edge}\\
+\midrule
+Record 1 & 4 of 6 present, 291 bytes & 4 of 6 present, 65 bytes\\
+Record 2 & Score 0.978, 286 bytes & Score 0.965, 63 bytes\\
+\bottomrule
+\end{tabularx}
+\end{data}
+\begin{figure}[!ht]
+\centering
+\input{android-receipts}
+\caption{The four downloaded forms and their combined submission results. The byte counts cover only the JSON request bodies received at the cloud.}
+\end{figure}
+
+\subsection{What the repeat test confirmed}
+\textbf{Android setup.} We started the local connector, mapped port 8383 with \texttt{adb reverse} and entered the temporary project URL in Collect. Both routes reported missing sodium and potassium. The displayed score fell by 0.013 with six inputs.
+
+\textbf{Cloud scores.} Each model scored the same 80 records from fold 1. Across 160 comparisons, the largest absolute difference from Python was $8.199\times 10^{-8}$. A later automated check replayed the connector protocol separately from this emulator session.
+
+\clearpage
+\section{Analysis of misclassified CKD records}
+\textit{Hamza Barchan}\par
+\label{ml}
+At a cutoff of 0.50, the six-input XGBoost model missed eight positive labels that the full version caught. It recovered two earlier misses and missed one record both ways. The net increase was six missed positives.
+\input{paired-table}
+{\small Each row partitions the 250 positive or 150 negative labels. Recovered records were correct only with six fields.\par}
+\subsection{Why accuracy hides a change in errors}
+The reduced XGBoost model corrected three false alarms. That left three more errors overall, even as sensitivity fell from 98.8\% to 96.4\%. Public rows 1 and 244 were recovered. Row 168 was missed with both input sets.
+
+Both six-field classifiers missed the same nine positive rows. Logistic regression missed two others, rows 182 and 248. The table compares the nine shared misses with the 241 positive rows that reduced XGBoost identified.
+
+\begin{data}
+\begin{tabularx}{\linewidth}{@{}Lrr@{}}
+\toprule
+\textbf{Original fields} & \textbf{Missed} & \textbf{Identified}\\
+\midrule
+Hypertension and diabetes both marked no & 9 / 9 & 63 / 241\\
+Albumin code 0 and specific gravity 1.020 & 6 / 9 & 1 / 241\\
+Both urine fields missing & 3 / 9 & 36 / 241\\
+At least one of the six inputs missing & 4 / 9 & 54 / 241\\
+\bottomrule
+\end{tabularx}
+\end{data}
+The patterns overlap. Five misses had complete six-field inputs. The comparison describes these errors after testing and cannot identify their cause.
+
+\subsection{Training check}
+A fresh run on an RTX 4060 Laptop GPU reproduced all 1,600 scores and both exported models. CPU training changed some XGBoost scores but kept every decision at 0.50. Both runs verified that the SHAP contributions plus the bias reproduced the raw score.
+
+\par{\small See the \source{ml/review.py}{review script}, \source{evidence/oof.csv}{held-out predictions} and \source{evidence/ml-review.json}{paired results}. Row numbers refer to the public UCI export only.}
+
+\clearpage
+\section{Access controls and deployment costs}
+
+\label{access}
+\subsection{What the edge can send or store}
+\textbf{Abdelalime Lahbib.} Live Docker checks confirmed that both services ran as non-root users with read-only filesystems and credential mounts. Neither application directory contained a CSV file. Only the cloud service had the model files.
+
+The edge held credentials for the two reduced routes. Both credentials failed on both full-input cloud routes. Neither service accepted a class label. When the cloud stopped, both edge routes returned HTTP 502. The six-field prediction worked again after restart.
+
+Credentials on the host remain ordinary files. The Android hop uses HTTP through ADB. These checks cannot establish disk encryption, deletion of cached forms or anonymity.
+
+\subsection{How placement changed resource use}
+\textbf{Aymane Boughaleb.} The audit reproduced the main table from 12,800 calls. A separate comparison covered 102,400 timed requests on Debian virtual machines (VMs) on one host. Both services shared a guest in the one-VM setup. In the two-VM setup, each had its own guest.
+\input{vm-table}
+{\small Means of two passes. CPU, RAM and network counters cover the active guests including warm-ups. Throughput excludes warm-ups.\par}
+
+Native Node.js led on one VM. Docker led on two VMs. Splitting the services increased guest memory and network activity in both modes. With two passes per setup, the results cannot establish a general performance ranking.
+
+\par{\textbf{Reading the measurements.} The main Docker benchmark measures individual service processes. The VM comparison includes the guest operating systems. Its RAM figures answer a different question.}
+\par{\small Evidence includes the \source{evidence/service-review.txt}{access checks}, \source{evidence/docker/summary.json}{main benchmark} and \source{evidence/local-vm-2026-12-18/README.md}{VM comparisons}. The four Android receipts on page~\pageref{android} came from the earlier emulator run.}
+\end{document}

@@ -2,7 +2,7 @@
 
 **How much of a kidney record does a cloud service need?** G4 compares a direct HTTPS upload with an edge filter for two tasks. The Android demo uses [ODK Collect](https://docs.getodk.org/collect-intro/) to replay licensed UCI examples. The original dataset came from UCI independently of the app.
 
-[Team progress report](submission/G4-Research-Questions-and-Progress.docx) · [Research paper](submission/Research-paper.pdf) · [Technical guide](submission/Technical-guide.pdf) · [Video demonstration](submission/Demonstration.mp4) · [Offline explorer](submission/Explorer.html) · [Narration transcript](submission/Transcript.md)
+[Team progress report](submission/G4-Research-Questions-and-Progress.pdf) · [LaTeX sources](submission/latex/) · [Research paper](submission/Research-paper.pdf) · [Technical guide](submission/Technical-guide.pdf) · [Video demonstration](submission/Demonstration.mp4) · [Offline explorer](submission/Explorer.html) · [Narration transcript](submission/Transcript.md)
 
 Download the HTML and open it locally to explore both tasks, two loads and four rounds. The MP4 contains real Android screen recordings with a synthesized English narration and selected output from the experiment.
 
@@ -26,7 +26,13 @@ The missing-field check agreed on every example. For classification, XGBoost mat
 | Aymane Boughaleb · deployment and evaluation | [Main audit](tools/audit.py) verifies the published table. [VM evidence](evidence/local-vm-2026-12-18/README.md) covers both placements. |
 | Soulaymane Essate · Android and cloud | [Emulator review](docs/mobile.md#android-and-cloud-review) and 160 served scores. The new connector replay runs independently of Android. |
 
-The [combined report](submission/G4-Research-Questions-and-Progress.docx) covers the Android review on page 6, model errors on page 7 and deployment checks on page 8. The original Android report remains available separately. The baseline for this review was revision `69efe72`. Original timings predate the additional schema checks.
+The [combined report](submission/G4-Research-Questions-and-Progress.pdf) covers the Android review on page 6, model errors on page 7 and deployment checks on page 8. The original Android report remains available separately. The baseline for this review was revision `69efe72`. Original timings predate the additional schema checks.
+
+## Reports
+
+The [research paper](submission/Research-paper.pdf) uses the standard LaTeX article format. Its results include the Android submission receipts, with individual screenshots for both workflows in Appendix A. The [source folder](submission/latex/) includes the paper, progress report, guide, shared figures and BibTeX bibliography. The original [Word progress report](submission/G4-Research-Questions-and-Progress.docx) remains available.
+
+From the repository root, use `python tools/pdf_layout.py --zip` with pdfLaTeX and BibTeX installed. This builds all three PDFs in `submission/` and a self-contained Overleaf archive in `results/Kidney-Edge-Lab-LaTeX.zip`. For editing and standalone compilation, see the [LaTeX instructions](submission/latex/README.md).
 
 ## Local VM comparison
 

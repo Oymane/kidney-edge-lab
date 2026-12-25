@@ -1,0 +1,14 @@
+% Each row partitions either the 250 positive labels or the 150 negative labels.
+\begin{data}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+\thd{Model and label} & \thd{Both correct} & \thd{New errors} & \thd{Recovered} & \thd{Both wrong}\\
+\midrule
+Logistic, CKD & 238 & 11 & 1 & 0\\
+Logistic, non-CKD & 150 & 0 & 0 & 0\\
+\addlinespace[2pt]
+XGBoost, CKD & 239 & \textbf{8} & \textbf{2} & 1\\
+XGBoost, non-CKD & 147 & 0 & 3 & 0\\
+\bottomrule
+\end{tabular*}
+\end{data}

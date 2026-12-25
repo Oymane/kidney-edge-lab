@@ -1,0 +1,22 @@
+\clearpage
+\appendix
+\section{Android submission evidence}\label{sec:android}
+The ODK Collect screenshots show the review step and the receipts from the two routes. The connector omitted row numbers from the JSON requests. Class labels stayed offline.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.245\linewidth]{check-review.png}\hfill
+\includegraphics[width=.245\linewidth]{check-direct.png}\hfill
+\includegraphics[width=.245\linewidth]{check-edge.png}
+\caption{Completeness check for record 1. The review screen (left) marks sodium and potassium as missing. The direct receipt (center) reports 291 bytes. The filtered receipt (right) reports 65 bytes. Both identify four of six measurements as present.}
+\label{fig:check}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.245\linewidth]{review.png}\hfill
+\includegraphics[width=.245\linewidth]{direct.png}\hfill
+\includegraphics[width=.245\linewidth]{edge.png}
+\caption{Classification of record 2. The six-field review appears at left. The full model (center) returned 0.978 for 286 bytes. The reduced model (right) returned 0.965 for 63 bytes. The displayed scores are rounded to three decimal places.}
+\label{fig:model}
+\end{figure}

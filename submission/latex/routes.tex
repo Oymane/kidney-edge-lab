@@ -1,0 +1,18 @@
+% Editable architecture diagram with distinct line styles for the two routes.
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,
+  box/.style={draw,align=center,inner sep=4pt,text width=2.52cm,minimum height=1.15cm},
+  wire/.style={-{Stealth[length=2.2mm]},line width=.65pt},
+  lab/.style={font=\footnotesize,align=center,inner sep=2pt}]
+\node[box] (phone) at (0,0) {ODK Collect\\Public row};
+\node[box] (client) at (4.35,0) {Connector\\24 fields};
+\node[box] (edge) at (8.60,-1.14) {Edge service\\Filters by task};
+\node[box] (cloud) at (12.8,0) {Cloud service\\Check or score};
+\draw[wire] (phone) -- node[above,lab]{HTTP} node[below,lab]{ADB} (client);
+\draw[wire] (client.north) -- ++(0,.65) -| (cloud.north);
+\node[lab,above] at ([xshift=4.23cm,yshift=.74cm]client.north) {Direct route over HTTPS with 24 fields};
+\draw[wire,dashed] (client.south) |- (edge.west);
+\node[lab] at (5.65,-1.45) {24 fields};
+\draw[wire,dashed] (edge.east) -| (cloud.south);
+\node[lab] at (11.42,-1.45) {6 flags or values};
+\node[lab] at (8.6,-.25) {Filtered route over HTTPS};
+\end{tikzpicture}

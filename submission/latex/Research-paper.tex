@@ -1,0 +1,335 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{kidney-lab}
+\hypersetup{pdftitle={Privacy-Preserving Edge-Cloud Infrastructure for Mobile Health Applications}}
+\title{Privacy-Preserving Edge--Cloud Infrastructure\\for Mobile Health Applications\\[.5em]
+\large A Paired Evaluation of Data Minimization Using Chronic Kidney Disease Records}
+\author{\team\\[.5em]\normalsize\course}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Mobile health services often receive complete records for tasks that require only a subset of the available information. We evaluated the effect of task-specific edge filtering on cloud disclosure, classification performance and resource use. An Android client replayed public chronic kidney disease (CKD) records through two HTTPS services. We compared direct transmission of 24 fields with transmission of six availability flags for a completeness check or six values for retrospective classification. The flags preserved the missing-field result for all 400 records and reduced cloud-bound request-body bytes by 78.2\%. For classification, the six-value route reduced cloud-bound bytes by 77.7\%. Across five paired folds, XGBoost sensitivity fell from 98.8\% to 96.4\%, with nine missed positive labels compared with three. In a benchmark of 12,800 requests, median serial classification latency increased from 1.27 to 2.50\,ms. A separate comparison of 102,400 requests found higher memory use when services occupied two virtual machines. These results support task-specific data minimization while identifying costs in missed labels, latency and trust in the edge service. The study does not establish anonymity or clinical validity.
+\end{abstract}
+
+\noindent\textbf{Keywords.} mobile health, edge computing, cloud infrastructure, data minimization, chronic kidney disease, machine learning.
+
+\section{Introduction}
+A coordinator checking for a missing potassium result needs to know whether the field is present. Sending the concentration adds no information to that calculation. A classifier trained on the same record may use the concentration, and withholding it can change which labels the classifier misses. These two tasks illustrate why the purpose of a request matters when selecting the information a mobile application transmits.
+
+We study the effect of an intermediary that filters records before forwarding them to the cloud. The intermediary receives the complete example, which changes both the location of trust and the amount of work on the request path. A reduction in traffic at the cloud boundary can therefore coexist with an increase in traffic across the entire path.
+
+This study makes three contributions. First, it compares direct and filtered transmission for two tasks on identical public records. Second, it pairs the held-out predictions of two classifiers to identify which rows change classification. Third, it measures service performance and compares native and containerized deployment on one or two virtual machines (VMs). The unit of analysis is a public record. Its label denotes recorded CKD status, with no longitudinal outcome from which to infer future kidney failure.
+
+\section{Related work}
+\subsection{Mobile applications for kidney care}
+Studies of kidney apps have examined how patients and nephrologists evaluate interfaces~\cite{singh}, whether medication discrepancies change with digital support~\cite{ong}, and how people receiving hemodialysis record fluid intake~\cite{rocco}. Our study addresses a different design decision within these workflows. Once an app has collected information, which fields must a remote service receive?
+
+Lambert et al. describe ODK Collect in the Malakit study~\cite{lambert}. We configured the same Android client with public records from the UCI Machine Learning Repository~\cite{uci}. ODK did not collect the original observations.
+
+\subsection{Service placement and data minimization}
+Earlier e-health research studied how service placement affects availability and performance~\cite{santos,alqahtani}. We measured an implementation under two levels of concurrency. The local network limits what those results imply for a remote deployment.
+
+Misir et al. evaluated feature reduction on 158 complete CKD records~\cite{misir}. We retained the incomplete rows, since a completeness service must operate on them. The pattern of missing fields can itself reveal information~\cite{groenwold}.
+
+Studies of mobile security distinguish authentication from protections for stored and transmitted data~\cite{aljedaani,bahmani}. We therefore examined permissions, network transport and storage separately.
+
+These studies motivate a combined evaluation of the data received by the cloud, the change in task performance and the infrastructure cost of enforcing a reduced schema. A record count or classification score in isolation cannot answer all three questions.
+
+\section{Research questions}
+\begin{description}
+\item[RQ1.] How much information can the edge withhold while preserving the missing-field result, and which CKD labels change classification when 18 predictors are removed?
+\item[RQ2.] Which mechanisms limit disclosure during transmission and storage, and which components can still read or retain the complete record?
+\item[RQ3.] How does edge filtering affect latency, throughput, CPU time and memory use, and how do these costs vary with service placement?
+\end{description}
+
+\section{Materials and methods}
+\subsection{Dataset and preprocessing}
+The UCI export~\cite{uci} contains 250 CKD and 150 non-CKD labels. Only 158 rows contain all 24 predictors. We retained every row, trimmed whitespace and treated \texttt{NaN} as missing. We used binary codes for nominal pairs and numeric codes for graded urine fields.
+
+To limit leakage~\cite{kapoor}, we calculated replacement medians from the training rows of each fold. We applied those medians to both splits. Logistic regression also used standardization fitted on the same training rows.
+
+\subsection{System architecture}
+The connector offers four XForms to ODK Collect. Each embeds label-free examples and lets the user choose a public row. The receiver validates all 24 fields against that row, then drops the row number, form identifier and instance metadata. A separate client sends the same JSON requests for controlled timing.
+Figure~\ref{fig:architecture} shows the boundary at which the edge reduces the payload. Table~\ref{tab:tasks} defines the information needed by each task.
+
+\begin{figure}[htbp]
+\centering
+\input{routes}
+\caption{Direct and filtered transmission. The dashed line identifies the route through the edge service. The connector receives the Android form over local HTTP through Android Debug Bridge (ADB). The controlled replay begins at JSON submission.}
+\label{fig:architecture}
+\end{figure}
+\begin{table}[htbp]
+\centering
+\caption{Input contracts and evaluation criteria. A recorded zero is present. A null denotes a missing field.}\label{tab:tasks}
+\begin{data}
+\begin{tabularx}{\linewidth}{@{}lllL@{}}
+\toprule
+\textbf{Task} & \textbf{Direct cloud} & \textbf{Via edge} & \textbf{Comparison}\\
+\midrule
+Completeness & 24 fields & 6 flags & Exact missing keys\\
+Classification & 24 fields & 6 values or nulls & Held-out errors\\
+\bottomrule
+\end{tabularx}
+\end{data}
+\end{table}
+
+\textbf{Completeness.} The cloud lists missing urine specific gravity, urine albumin, blood urea, serum creatinine, sodium and potassium. In the direct arm it derives availability from the raw fields. In the edge arm it receives one Boolean flag for each of these six tests. This panel illustrates a data-quality check.
+
+\textbf{Classification.} The full model receives all 24 predictors. We fixed age, recorded blood pressure, hypertension, diabetes, urine albumin and urine specific gravity as the six reduced inputs before training. They combine history and test fields that a form can represent. We did not optimize this subset or evaluate it as a clinical screening protocol.
+
+\subsection{Access control and storage}
+The two services use separate containers, read-only filesystems, non-root users, restricted capabilities and loopback-only host ports. Each route requires a distinct bearer token. The edge holds credentials for the two reduced cloud routes. The services process submissions in memory. Neither the label nor a row number travels in the JSON request.
+
+We examined credential scope, malformed inputs, mounted files, service permissions and the response to an upstream outage. We treated the host, connector and edge as trusted components. A copied project URL, misuse of a valid credential or compromise of the host falls outside this protection. We assessed the local Android connection separately from the HTTPS service links.
+
+\subsection{Model development and evaluation}
+A shuffled, stratified five-fold split with seed 42 assigned 320 training records and 80 held-out records to each fit. The two classifiers and both input sets used identical folds. Each held-out group contained 50 CKD and 30 non-CKD labels.
+
+We used L2-regularized logistic regression with $C=1$ as a baseline~\cite{christodoulou}. XGBoost~\cite{xgb} used 80 histogram trees of maximum depth three, a learning rate of 0.08 and an initial probability of 0.5. We fixed these settings in advance. Each original boosted fit reported CUDA device 0. We used no early stopping or test-fold threshold selection.
+
+Each row contributed one held-out score per configuration. We pooled scores for the area under the ROC curve (AUC) and classified scores at or above 0.50 as positive. Held-out Tree SHAP contributions~\cite{shap}, summed with the bias term, reproduced the raw model margins within numerical tolerance.
+
+We used the recorded CKD label as the positive class. With true positives $TP$, false negatives $FN$, true negatives $TN$ and false positives $FP$, the class-specific rates are
+\begin{equation}
+ \mathrm{Sensitivity}=\frac{TP}{TP+FN}, \qquad
+ \mathrm{Specificity}=\frac{TN}{TN+FP}.
+ \label{eq:rates}
+\end{equation}
+Within each class, we paired predictions by public row and distinguished new errors, recovered errors and errors common to both input sets. This comparison separates a change in missed positives from a change in false alarms.
+
+\subsection{Deployment and measurement protocol}
+Table~\ref{tab:environment} describes the original training and Docker Desktop environment. We fixed the first fold for the demonstration and exported numeric tree splits, leaves and training medians for JavaScript inference. The deployed models ran on CPU.
+
+\begin{table}[htbp]
+\centering
+\caption{Original host, training environment and deployed services.}\label{tab:environment}
+\begin{data}
+\begin{tabularx}{\linewidth}{@{}P{32mm}L@{}}
+\toprule
+\textbf{Component} & \textbf{Observed configuration}\\
+\midrule
+Host & Windows x64 build 26200, Core i7-10750H, 12 logical CPUs\\
+Training GPU & GeForce RTX 2060, 6 GiB, driver 581.29\\
+Training stack & Python 3.12.11, XGBoost 3.0.5, scikit-learn 1.7.2\\
+Docker Desktop & Engine 29.1.3, Compose 5.0.1\\
+Services & Node.js 22.24.0, one CPU and 192 MiB per service\\
+Clients & Node.js 22.14.0 and ODK Collect 2026.4.1 on Android 36.1\\
+\bottomrule
+\end{tabularx}
+\end{data}
+\end{table}
+
+Four rounds crossed two tasks, two routes and two concurrency levels. Each of the 32 trials began with 32 warm-ups followed by 400 timed calls. The completeness task traversed the cohort once per trial. Classification repeated the 80 fold-one holdouts five times. Repetition generated load without adding independent observations.
+
+A stride of 137 permuted the row sequence with a 23-position shift per round. Paired routes used identical input order. We rotated the routes and alternated which load ran first. One or eight client workers sent the next request after receiving the previous reply. Both paths allowed HTTP keep-alive. We introduced no artificial network delay.
+
+The cloud counted uncompressed UTF-8 body bytes before parsing. The client timed serialization through decoded response with a monotonic clock. It checked each answer against the source nulls or a held-out Python score. The timer excluded form download, user interaction, Android upload and the connector's preprocessing.
+
+For a given task, let $B_d$ and $B_e$ denote the direct and filtered JSON body bytes received by the cloud in one trial. We computed the percentage reduction as
+\begin{equation}
+ R=100\left(1-\frac{B_e}{B_d}\right).
+ \label{eq:reduction}
+\end{equation}
+The two-hop total also includes the full request from the client to the edge. We excluded headers and responses from both byte counts. We measured the median and nearest-rank 95th percentile (p95) in each trial and report the median of four trial statistics per condition. Process CPU use is user plus system time divided by elapsed time, expressed as a percentage of one core. We sampled resident memory at trial end.
+
+\subsection{Virtual machine comparison}
+We ran a separate comparison on one host with Debian 12 VMs, each with two virtual CPUs and 2 GiB of RAM. A client outside the guests replayed the four routes at both loads. In one-VM tests the services shared a guest. In two-VM tests the edge and cloud ran on separate guests.
+
+The native and containerized services used Node.js 22.14.0, identical inputs, the same models and the same service limits. We ran the four configurations in forward and reverse order. Eight runs yielded 102,400 timed requests.
+
+Guest counters included warm-ups. Throughput used only the durations of timed trials. Network measurements summed traffic on the workload interface of each active guest, including both ends of cross-guest transfers. These measurements therefore have different denominators from the service-level measurements.
+
+\section{Results}
+\subsection{Completeness and cloud exposure}
+The completeness routes agreed on the exact missing-field list for all 400 records. In the Android demonstration, both routes identified sodium and potassium as missing from record 1. The cloud received 291 bytes directly and 65 bytes through the edge. For record 2, the full and reduced models returned 0.978 and 0.965 respectively. The largest absolute difference between 160 deployed scores and the corresponding Python scores was $8.199\times10^{-8}$.
+
+Figure~\ref{fig:receipts} reproduces the forms and results from the emulator session of 18 December 2026. Appendix~\ref{sec:android} shows the two individual workflows in Figures~\ref{fig:check} and~\ref{fig:model}. The Android submissions are functional checks. The timed benchmark uses a separate replay client.
+
+\begin{figure}[htbp]
+\centering
+\input{android-receipts}
+\caption{ODK Collect v2026.4.1 on the Android 36.1 emulator. The form list (left) and upload receipts (right) show the two routes for each task. The byte counts refer to the JSON bodies received at the cloud. Screenshots are cropped for legibility.}
+\label{fig:receipts}
+\end{figure}
+
+Table~\ref{tab:payload} reports the cloud-bound totals and the corresponding reductions from Equation~\eqref{eq:reduction}. With classification, the client still sent 116,850 bytes to the edge. Counting both hops gives 142,850 bytes, exceeding the direct total by 26,000 bytes.
+
+\begin{table}[htbp]
+\centering
+\caption{JSON request-body bytes per 400 calls. The direct totals differ because classification repeats the 80 first-fold holdouts.}\label{tab:payload}
+\begin{data}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Task & Direct & Filtered at cloud & Reduction & Both filtered hops\\
+\midrule
+Completeness & 116,729 & 25,504 & 78.2\% & 142,233\\
+Classification & 116,850 & 26,000 & 77.7\% & 142,850\\
+\bottomrule
+\end{tabular*}
+\end{data}
+\end{table}
+
+\subsection{Classification performance}
+Logistic regression with 24 predictors matched 399 of 400 labels. With six inputs, XGBoost classified two more records correctly than logistic regression. Table~\ref{tab:classification} summarizes the pooled predictions using the definitions in Equation~\eqref{eq:rates}.
+
+\begin{table}[htbp]
+\centering
+\caption{Pooled held-out performance. AUC ranges from 0 to 1. Accuracy, precision, recall, specificity and F1 are percentages. FP and FN count false alarms and missed positives.}\label{tab:classification}
+\begin{data}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+\textbf{Model} & \textbf{AUC} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{Specificity} & \textbf{F1} & \textbf{FP / FN}\\
+\midrule
+Logistic 24 & 0.99997 & 99.75 & 100.00 & 99.60 & 100.00 & 99.80 & 0 / 1\\
+Logistic 6 & 0.98757 & 97.25 & 100.00 & 95.60 & 100.00 & 97.75 & 0 / 11\\
+\addlinespace[2pt]
+XGBoost 24 & 0.99939 & 98.50 & 98.80 & 98.80 & 98.00 & 98.80 & 3 / 3\\
+XGBoost 6 & 0.98763 & 97.75 & 100.00 & 96.40 & 100.00 & 98.17 & 0 / 9\\
+\bottomrule
+\end{tabular*}
+\end{data}
+\end{table}
+
+The full XGBoost model made three errors of each type. The reduced version raised no false alarms and missed nine of 250 positive labels. Its sensitivity fell from 98.8\% to 96.4\%. Fold AUC ranged from 0.9953 to 1.0000 for full XGBoost and from 0.9833 to 0.9990 for the reduced model. Pooled AUC compares scores across folds and may differ from the fold average.
+
+\subsection{Paired error analysis}
+The full XGBoost model made six errors and the reduced model made nine. The net increase of three combined six additional missed positives with three fewer false alarms. Table~\ref{tab:pairs} partitions the changes by recorded class.
+
+\begin{table}[htbp]
+\centering
+\caption{Outcomes after reducing 24 predictors to six. New errors were correct only with 24 inputs. Recovered rows were correct only with six.}\label{tab:pairs}
+\input{paired-table}
+\end{table}
+
+When we reduced the inputs, XGBoost lost eight correct positive predictions and recovered public rows 1 and 244. Both versions missed row 168. The six-field logistic model missed the same nine positives as six-field XGBoost plus rows 182 and 248. Changing classifier alone left nine misses unresolved.
+Table~\ref{tab:patterns} describes their recorded inputs before imputation.
+
+\begin{table}[htbp]
+\centering
+\caption{Characteristics of the 250 CKD records by six-input XGBoost prediction. The observations overlap.}\label{tab:patterns}
+\begin{data}
+\begin{tabularx}{\linewidth}{@{}Lrr@{}}
+\toprule
+\textbf{Observation before imputation} & \textbf{Missed CKD} & \textbf{Identified CKD}\\
+\midrule
+Hypertension and diabetes both marked no & 9 / 9 & 63 / 241\\
+Albumin code 0 and specific gravity 1.020 & 6 / 9 & 1 / 241\\
+Both urine fields missing & 3 / 9 & 36 / 241\\
+At least one of the six inputs missing & 4 / 9 & 54 / 241\\
+\bottomrule
+\end{tabularx}
+\end{data}
+\end{table}
+
+Five misses had all six inputs present. Three lacked both urine fields. For example, record 167 lacked both and its held-out score fell from 0.976 to 0.053. The reduced model also lost access to hemoglobin and creatinine. Because we refitted the model and inspected these patterns after scoring, we cannot attribute a particular error to any single field.
+
+\subsection{Feature contributions and reproducibility}
+Hemoglobin (1.866), specific gravity (1.199) and serum creatinine (0.906) had the largest mean absolute contributions in the full model. Two of those three fields were absent from the reduced inputs. Specific gravity, hypertension and albumin contributed most to the reduced model.
+Figure~\ref{fig:shap} presents the six mean absolute contributions. The values describe the fitted model and do not establish biological causes or clinical thresholds.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=.61cm,font=\small]
+\foreach \lab/\val/\i in {Specific gravity/1.692/0,Hypertension/1.038/1,Urine albumin/1.029/2,Diabetes/0.831/3,Age/0.184/4,Blood pressure/0.113/5}{
+  \node[anchor=east] at (-.12,-\i) {\lab};
+  \fill (0,-\i-.15) rectangle ({5.6*\val},-\i+.15);
+  \node[anchor=west] at ({5.6*\val+.1},-\i) {\val};
+}
+\draw (0,.35)--(0,-5.55)--(10.1,-5.55);
+\foreach \tick in {0,0.5,1.0,1.5}
+  \draw ({5.6*\tick},-5.55)--++(0,-.13) node[below] {\tick};
+\end{tikzpicture}
+\caption{Mean absolute SHAP contribution to the reduced model's log-odds margin across the held-out records. Absolute values combine contributions in either direction.}
+\label{fig:shap}
+\end{figure}
+
+A new run on an RTX 4060 Laptop GPU using Python 3.12.16, the same seed and the pinned packages reproduced all 1,600 held-out scores, both exported snapshots and the SHAP summaries. CPU training changed individual XGBoost scores by up to 0.0729 with 24 inputs and 0.0498 with six. All decisions agreed at 0.50. Both runs verified SHAP additivity.
+
+\subsection{Service access and failure handling}
+The cloud rejected both of the edge service credentials on each full-input route. Both reduced routes rejected an extra label. A connector test submitted all four forms. When the cloud stopped, both edge calls returned HTTP 502. The six-input route worked again after restart.
+
+Both containers ran as non-root users with read-only filesystems and mounts. Neither application directory contained a CSV. Only the cloud had the fitted models. The review covered local Compose and left host and emulator disk encryption unverified. The bearer tokens have no built-in expiry. The local Android hop uses HTTP.
+
+\subsection{Latency, throughput and resource consumption}
+Table~\ref{tab:timings} summarizes the 12,800 timed requests. Filtering increased median serial latency from 1.32 to 2.53\,ms for the completeness check and from 1.27 to 2.50\,ms for classification.
+
+\begin{table}[htbp]
+\centering
+\caption{Median trial statistics by concurrency level. Latency is in milliseconds. A dash indicates that the request bypassed the edge.}\label{tab:timings}
+\begin{data}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+ & & \multicolumn{3}{c}{\textbf{Latency (ms)}} & & \multicolumn{2}{c}{\textbf{CPU (\%)}}\\
+\cmidrule(lr){3-5}\cmidrule(lr){7-8}
+\textbf{Route} & \textbf{Load} & Mean & p50 & p95 & \textbf{Req/s} & Cloud & Edge\\
+\midrule
+Check direct & 1 & 1.41 & 1.32 & 2.12 & 706 & 26.7 & --\\
+Check filtered & 1 & 2.67 & 2.53 & 3.56 & 373 & 13.8 & 54.4\\
+Model direct & 1 & 1.35 & 1.27 & 2.00 & 740 & 28.6 & --\\
+Model filtered & 1 & 2.60 & 2.50 & 3.67 & 384 & 15.3 & 55.6\\
+\midrule
+Check direct & 8 & 4.48 & 4.27 & 6.84 & 1,779 & 63.7 & --\\
+Check filtered & 8 & 9.83 & 7.86 & 22.75 & 847 & 25.2 & 101.1\\
+Model direct & 8 & 3.93 & 3.49 & 5.81 & 2,042 & 71.0 & --\\
+Model filtered & 8 & 9.91 & 7.80 & 24.56 & 806 & 24.9 & 100.1\\
+\bottomrule
+\end{tabular*}
+\end{data}
+\end{table}
+
+At load eight the classification p95 rose from 5.81 to 24.56\,ms. The four filtered trial p95 values ranged from 15.12 to 74.72\,ms, so a single run gives an unstable tail estimate.
+
+Short sampling windows can slightly exceed 100\%. Median end-of-trial process memory ranged from 71 to 72\,MiB for the cloud and 84 to 85\,MiB for the edge, rounded to whole MiB.
+
+\subsection{Comparison across virtual machines}
+Table~\ref{tab:vm} summarizes the separate VM experiment. Native Node.js delivered 615 requests per second on one VM, ahead of Docker at 575. On two guests the order reversed, at 454 and 486 requests per second respectively. Splitting services increased guest memory and network activity in both modes.
+
+Disk counters include operating system activity. Cache effects, background writes and the short runs limit attribution to a particular service. With two passes per setup on a shared host, we cannot establish a general advantage for either runtime.
+
+\begin{table}[htbp]
+\centering
+\caption{Mean guest resource use across two passes. Network totals include both ends of transfers between guests. Disk counts are in KiB. Rate excludes warm-up calls.}\label{tab:vm}
+\input{vm-table}
+\end{table}
+
+\section{Discussion}
+\subsection{Task-specific minimization (RQ1)}
+For the selected panel, the cloud can reproduce the exact missing-field list from six flags. Replacing values with flags therefore preserved all the information required by the completeness task. A six-key classification request still exposes age, laboratory measurements and condition indicators. Equal field counts obscure the difference in disclosure.
+
+For classification, removing 18 predictors reduced sensitivity even when accuracy remained above 97\%. The nine shared misses suggest a concrete follow-up. A study could specify a third feature set including hemoglobin and creatinine before collecting independent validation data, then compare its sensitivity and cloud bytes.
+
+\subsection{Residual exposure (RQ2)}
+Filtering shifts trust to the connector and edge. Even the pattern of missing measurements may narrow the set of matching rows. A smaller body and tighter route permissions cannot establish anonymity, differential privacy or resistance to linkage.
+
+The local HTTP hop, retained forms and readable host credentials limit the deployment to the public examples. A future deployment would need to test managed credentials, access to local files, deletion and transport protection along the entire path.
+
+\subsection{Infrastructure trade-offs (RQ3)}
+A central filter can enforce an outgoing schema across multiple configurable clients. A client able to derive the flags itself could send them directly and eliminate one service hop. That alternative merits a controlled comparison.
+
+An additional service increased latency and CPU work. Lower cloud CPU use may partly reflect lower throughput.
+
+\section{Limitations}
+Only four repeated rounds ran with warm services. We did not measure cellular energy use, wide-area network delay or simultaneous phone use. The VM comparison used two passes per placement on one host. The Docker Desktop and VM counters measure different parts of the system. The timed runs also preceded the additional schema validation checks.
+
+The cohort was small and retrospective, with one split seed, no longitudinal outcome and no external validation. The 80 repeated records in each classification trial measure load without increasing the sample size for accuracy. The analysis of shared errors was exploratory. Replaying public examples on Android provides no evidence about patient engagement.
+
+\section{Conclusion}
+Task-specific filtering preserved the completeness result while reducing cloud-bound request-body bytes by 78.2\%. For classification, the 77.7\% reduction came with six additional missed CKD labels and longer response times. These results support choosing the transmitted fields according to the task and evaluating the effect on each class. Further evaluation should compare phone-side filtering, independent hosts and an external licensed cohort.
+
+\paragraph{Author contributions.} Aymane Boughaleb was responsible for deployment and evaluation, Hamza Barchan for training and error analysis, Soulaymane Essate for Android and cloud integration, and Abdelalime Lahbib for the edge service and access controls.
+
+\paragraph{Data and code availability.} The \href{\repo}{Kidney Edge Lab repository} contains training code, held-out scores, service configurations, request logs and reproduction instructions. The public UCI dataset~\cite{uci} is available under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}. We normalized whitespace and missing values, withheld labels from requests and derived subsets and predictions. ODK Collect replayed existing records. We collected no new patient data.
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\bibliographystyle{unsrt}
+\begingroup
+\small
+\bibliography{references}
+\endgroup
+\input{android-appendix}
+\end{document}

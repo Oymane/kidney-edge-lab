@@ -30,7 +30,7 @@ The [follow-up experiment](../evidence/local-vm-2026-12-18/README.md) repeats th
 
 ## AI and explainability
 
-The [paired model review](../ml/README.md) explains how errors move between the 24- and six-input versions. Run `python ml/review.py` for row-level transitions. The [saved comparison](../evidence/ml-review.json) adds two fresh training repeats. The [paper](../submission/Research-paper.pdf) addresses RQ1 on pages 6–8, RQ2 on pages 3 and 9, and RQ3 on pages 6 and 9. Page 10 discusses all three.
+The [paired model review](../ml/README.md) explains how errors move between the 24- and six-input versions. Run `python ml/review.py` for row-level transitions. The [saved comparison](../evidence/ml-review.json) adds two fresh training repeats. The [paper](../submission/Research-paper.pdf) presents the three questions in Section 3, the protocol in Section 4 and the results in Section 5. Section 6 discusses each question. Appendix A contains the Android workflow screenshots.
 
 
 `ml/train.py` creates five reproducible stratified folds with seed 42. It maps known categories to binary values. Fold training medians replace missing entries in both splits. Standardization for logistic regression is fit only on the training rows. XGBoost uses 80 depth-three trees, a learning rate of 0.08 and CUDA. No tuning or test-fold threshold adjustment is performed.

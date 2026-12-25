@@ -1,0 +1,15 @@
+% Two passes per configuration in evidence/local-vm-2026-12-18/comparison.csv
+\begin{data}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+\thd{Deployment} & \thd{CPU} & \thd{RAM} & \thd{Disk read / write} & \thd{Network} & \thd{Rate} \\
+ & core-s & MiB & KiB & MiB & req/s\\
+\midrule
+1 VM, native & 18.60 & 304.4 & 0 / 418 & 14.45 & 615 \\
+1 VM, Docker & 21.15 & 386.0 & 0 / 416 & 14.45 & 575 \\
+\addlinespace[2pt]
+2 VMs, native & 28.92 & 564.3 & 72 / 1,038 & 25.74 & 454 \\
+2 VMs, Docker & 26.32 & 672.8 & 0 / 878 & 25.73 & 486 \\
+\bottomrule
+\end{tabular*}
+\end{data}

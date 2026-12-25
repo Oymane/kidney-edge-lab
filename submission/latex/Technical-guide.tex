@@ -1,0 +1,183 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{kidney-lab}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\usepackage{upquote}
+\hypersetup{pdftitle={Kidney Edge Lab: Technical Guide}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Kidney Edge Lab}\\[4pt]
+{\large Technical Guide}\\[4pt]
+\course\quad December 2026
+\end{center}
+\section{Installation and service verification}
+The local connector links ODK Collect to two HTTPS services in Linux containers. The supplied CKD models run on CPU. You can run the demonstration without a GPU or a training environment.
+
+\subsection{Prepare the Windows host}
+Install Git, Node.js 22.14 or later with npm, OpenSSL 3 and Docker Desktop in Linux container mode. Make sure \texttt{openssl.exe} is on the system path. The Android demonstration requires Platform Tools and a test device or emulator. Evidence checks use Python 3.12.
+
+Use PowerShell. For an existing checkout, start in the project root at the version checks.
+\begingroup\small
+\begin{verbatim}
+git clone https://github.com/Oymane/kidney-edge-lab.git
+cd kidney-edge-lab
+node --version
+openssl version
+docker compose version
+npm.cmd ci
+npm.cmd test
+npm.cmd run audit-data
+\end{verbatim}
+\endgroup
+Expect nine passing tests. The data audit checks the UCI file hash and reports 400 rows, 158 complete records and 269 complete six-measurement panels.
+
+\subsection{Start and verify both services}
+\begingroup\small
+\begin{verbatim}
+npm.cmd run lab:up
+docker compose ps
+npm.cmd run lab:check
+npm.cmd run lab:review
+\end{verbatim}
+\endgroup
+The first command creates credentials in \texttt{.runtime}, builds the services and waits for both to become healthy. The first build needs internet access. The checks compare 160 scores with the Python predictions at a tolerance of $10^{-5}$. They also test permissions, container storage and all four submissions through a temporary connector.
+
+\begin{data}
+\begin{tabularx}{\linewidth}{@{}l l L@{}}
+\toprule
+\textbf{Component} & \textbf{Local address} & \textbf{Access}\\
+\midrule
+Mobile connector & \texttt{127.0.0.1:8383} & Temporary HTTP project URL\\
+Cloud & \texttt{127.0.0.1:9443} & HTTPS and per-route credentials\\
+Edge & \texttt{127.0.0.1:9444} & HTTPS and per-route credentials\\
+\bottomrule
+\end{tabularx}
+\end{data}
+\par{\small Both services listen on port 8443 inside their own containers. Start the interactive connector separately on the next page. Keep all ports on loopback.}
+
+\clearpage
+\section{Submitting a public record in ODK Collect}
+Install the \href{https://docs.getodk.org/collect-install/}{official Android client}. The recorded demonstration used ODK Collect v2026.4.1 on an Android 36.1 emulator. Use only the supplied UCI examples.
+
+\subsection{Connect the emulator or test device}
+Start the connector in one PowerShell window. Leave it running and keep its private URL available.
+\begingroup\small
+\begin{verbatim}
+npm.cmd run lab:mobile
+\end{verbatim}
+\endgroup
+In a second window, verify the device and forward the port. If several devices are online, use \texttt{adb -s SERIAL reverse tcp:8383 tcp:8383} for the intended device.
+\begingroup\small
+\begin{verbatim}
+adb devices
+adb reverse tcp:8383 tcp:8383
+\end{verbatim}
+\endgroup
+
+\subsection{Compare the two routes}
+\textbf{1 \enspace Add the project.} Choose manual project details in Collect. Paste the entire connector URL, including the random suffix. Leave username and password blank. Under \textbf{Download form}, select all four forms and tap \textbf{Get Selected}.
+
+\textbf{2 \enspace Check completeness.} In \textbf{Start new form}, choose \textbf{Direct cloud} and enter record 1. Review the fields, finalize and send from \textbf{Ready to send}. Repeat with \textbf{Edge filter}. Both show four of six tests present. Expect 291 and 65 cloud bytes. Auto-send may skip the last screen.
+
+\textbf{3 \enspace Compare scores.} Repeat with \textbf{AI direct} and \textbf{AI via edge} for public record 2, a held-out example in fold 1. The two models use different inputs and can disagree.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[height=80mm]{review.png}\hspace{11mm}
+\includegraphics[height=80mm]{direct.png}\hspace{11mm}
+\includegraphics[height=80mm]{edge.png}
+\caption{From left to right, review of the six inputs, full model and reduced model. Record 2 returned 0.978 and 0.965 with the supplied snapshots. These scores are for research only.}
+\end{figure}
+
+\clearpage
+\section{Reproduce the benchmark and models}
+\subsection{Measure the running services}
+Close other benchmark clients and avoid mobile submissions during measurement. From the repository root, run the following after both services report healthy.
+\begingroup\small
+\begin{verbatim}
+npm.cmd run lab:stats
+npm.cmd run lab:run -- 4
+npm.cmd run lab:stats
+\end{verbatim}
+\endgroup
+The launcher writes \texttt{summary.json} and \texttt{requests.csv} to a dated folder under \texttt{results/}. Four rounds at one and eight concurrent requests give 32 trials, 12,800 timed calls and 1,024 warm-ups. Keep the original \texttt{evidence/docker/} files unchanged.
+
+Open \texttt{submission/Explorer.html} locally. Choose a task, load and round to see median and tail latency, throughput, CPU and memory. The classification table uses one held-out prediction per configuration for each of the 400 rows.
+
+\subsection{Repeat training in an isolated directory}
+Use \texttt{uv} and Python 3.12. The CPU run below writes its models and evidence under \texttt{results/cpu/}. The serving containers continue to use the original fold-one snapshots.
+\begingroup\small
+\begin{verbatim}
+uv venv --python 3.12 .venv
+uv pip install --python .venv/Scripts/python.exe -r ml/requirements.txt
+$py = '.venv/Scripts/python.exe'
+& $py ml/train.py --device cpu --output-dir results/cpu
+& $py ml/review.py --repeat results/cpu
+\end{verbatim}
+\endgroup
+For an optional NVIDIA repeat, use a compatible driver. Each boosted fit must report \texttt{cuda:0}. Compare both repeats with the original run.
+\begingroup\small
+\begin{verbatim}
+& $py ml/train.py --device cuda --output-dir results/cuda
+& $py ml/review.py --repeat results/cuda --repeat results/cpu
+\end{verbatim}
+\endgroup
+Training checks SHAP additivity. The review reports score differences, changed decisions and whether the exported models agree. Small score changes can leave decisions unchanged.
+
+\subsection{Verify the published evidence offline}
+\begingroup\small
+\begin{verbatim}
+& $py -m unittest ml.test_review
+& $py tools/audit.py
+& $py deploy/vm/compare.py evidence/local-vm-2026-12-18
+\end{verbatim}
+\endgroup
+The four tests and audit verify paired errors, fold metrics and 12,800 saved requests. The final command regenerates the VM summaries from 102,400 timed calls. For a fresh VM run, follow the \source{deploy/vm/README.md}{deployment instructions}.
+
+\clearpage
+\section{Monitor, diagnose and shut down}
+\begin{figure}[!ht]
+\centering\input{routes}
+\caption{Only the Android hop uses local HTTP. The edge holds upstream credentials for the two reduced schemas. Neither service image contains the dataset.}
+\end{figure}
+
+\subsection{Inspect the services}
+\begingroup\small
+\begin{verbatim}
+docker compose ps
+docker compose logs --tail 30
+docker stats --no-stream kidney-edge-lab-edge-1 kidney-edge-lab-cloud-1
+npm.cmd run lab:stats
+\end{verbatim}
+\endgroup
+Authenticated metrics report cumulative requests, errors, bytes, CPU time, resident memory and a sampled process high-water mark. Restarting the process resets its counters. Access checks add deliberate failures. Docker statistics include container overhead.
+
+\subsection{Common problems}
+\begin{data}
+\begin{tabularx}{\linewidth}{@{}P{37mm}L@{}}
+\toprule
+\textbf{Symptom} & \textbf{What to check}\\
+\midrule
+Unhealthy or busy port & Check Linux container mode, OpenSSL 3 and the service logs. Each host port must be free before startup.\\
+\midrule
+Connection failure or HTTP 404 & Check \texttt{adb reverse --list}. Use the new project URL after each connector restart. Verify the intended device is online.\\
+\midrule
+HTTP 422 & Download all four forms again. Send an unchanged example from the public dataset.\\
+\midrule
+HTTP 401 or TLS error & Run \texttt{npm.cmd run lab:check}. Keep TLS checks enabled. If the 90-day certificates have expired, stop the stack, move \texttt{.runtime} to private storage outside the checkout and run \texttt{lab:up} again. Restart the connector.\\
+\midrule
+HTTP 502 & Check the cloud service. The edge returns an error during an outage and never retries with the full record.\\
+\bottomrule
+\end{tabularx}
+\end{data}
+
+\subsection{End the session}
+Stop the connector with Ctrl+C. Remove only the test device's mapping and shut down the lab. Remove the local Collect project when the examples are no longer needed.
+\begingroup\small
+\begin{verbatim}
+adb reverse --remove tcp:8383
+npm.cmd run lab:down
+\end{verbatim}
+\endgroup
+\par{\small Keep \texttt{.runtime}, private project URLs and personal data out of version control.}
+\end{document}
